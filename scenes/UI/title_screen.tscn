@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://cyhwoxoqaumff"]
+
+[ext_resource type="Script" uid="uid://c5dg6ggwoxj47" path="res://scripts/UI_scripts/title_screen.gd" id="1_sa3yf"]
+[ext_resource type="Texture2D" uid="uid://xqlpmcfkvv7o" path="res://assets/ui/title_bg.png" id="2_yjsyi"]
+[ext_resource type="FontFile" uid="uid://b4rudpb08fwup" path="res://assets/fonts/Tiny5-Regular.ttf" id="3_82207"]
+[ext_resource type="PackedScene" uid="uid://cy8a6b60i76go" path="res://scenes/UI/save_load_screen.tscn" id="3_wctsj"]
+
+[node name="TitleScreen" type="Control" unique_id=513645179]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_sa3yf")
+game_scene_path = "uid://c4a5isx0j3x2k"
+
+[node name="Menu" type="TextureRect" parent="." unique_id=1937388733]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+texture = ExtResource("2_yjsyi")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Menu" unique_id=1588881582]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 129.0
+offset_right = 320.0
+offset_bottom = 152.0
+alignment = 1
+
+[node name="NewGameButton" type="Button" parent="Menu/HBoxContainer" unique_id=1065940936]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_fonts/font = ExtResource("3_82207")
+theme_override_font_sizes/font_size = 12
+text = "New Game"
+
+[node name="LoadGameButton" type="Button" parent="Menu/HBoxContainer" unique_id=1061998454]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_fonts/font = ExtResource("3_82207")
+theme_override_font_sizes/font_size = 12
+text = "Load Game"
+
+[node name="SettingsButton" type="Button" parent="Menu/HBoxContainer" unique_id=1954272467]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_fonts/font = ExtResource("3_82207")
+theme_override_font_sizes/font_size = 12
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="Menu/HBoxContainer" unique_id=1647673250]
+layout_mode = 2
+size_flags_horizontal = 6
+theme_override_fonts/font = ExtResource("3_82207")
+theme_override_font_sizes/font_size = 12
+text = "Quit Game"
+
+[node name="SaveLoadScreen" parent="." unique_id=451825691 instance=ExtResource("3_wctsj")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
