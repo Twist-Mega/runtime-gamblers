@@ -21,6 +21,7 @@ GameState="*uid://dk0je31xujpep"
 Wallet="*uid://sslr2xyxg1a0"
 DialogueBox="*uid://b23ffqcnaj3n8"
 SaveManager="*uid://bt2wi7nlmugtw"
+Inventory="*uid://uuvtbh7uthyg"
 
 [display]
 
