@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://i1v0or2x18m4"]
+
+[node name="bar_UI" type="Node2D" unique_id=152915224]
+
+[node name="Dim" type="ColorRect" parent="." unique_id=75784733]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -161.0
+offset_top = -91.0
+offset_right = 159.0
+offset_bottom = 92.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+color = Color(0, 0, 0, 0.49803922)
