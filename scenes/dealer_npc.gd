@@ -1,6 +1,14 @@
 extends Node2D
 
-@export var lines: Array[String] = ["..."]
+@export var lines: Array[String] = ["Ready to play?"]
+@export var lines_high_roller: Array[String] = [
+	"High roller, huh? Pull up a chair.",
+	"Felt's been waiting for someone with real money.",
+]
+@export var lines_house_legend: Array[String] = [
+	"House Legend… always an honor.",
+	"Your usual seat's open. Say the word.",
+]
 @export var dialogue: DialogueResource
 @export var start_title := "start"
 
@@ -30,10 +38,21 @@ func _on_body_exited(body: Node) -> void:
 
 # x is used up while in range so a table or the bar next to this npc doesn't open too
 func _unhandled_input(event: InputEvent) -> void:
-	if not player_in_range:
+	if not player_in_range or not event.is_action_pressed("interact"):
 		return
-	if event.is_action_pressed("interact") and not DialogueBox.is_busy():
+	if not DialogueBox.is_busy():
 		if dialogue:
 			DialogueBox.start_dialogue_from_file(dialogue, start_title)
-		elif not lines.is_empty():
-			DialogueBox.start_dialogue(lines)
+		else:
+			var active := _lines_for_rank()
+			if not active.is_empty():
+				DialogueBox.start_dialogue(active)
+	get_viewport().set_input_as_handled()
+
+
+func _lines_for_rank() -> Array[String]:
+	if Reputation.has_rank(Reputation.Rank.HOUSE_LEGEND) and not lines_house_legend.is_empty():
+		return lines_house_legend
+	if Reputation.has_rank(Reputation.Rank.HIGH_ROLLER) and not lines_high_roller.is_empty():
+		return lines_high_roller
+	return lines

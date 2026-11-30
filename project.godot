@@ -19,6 +19,8 @@ config/icon="res://icon.svg"
 
 GameState="*uid://dk0je31xujpep"
 Wallet="*uid://sslr2xyxg1a0"
+Inventory="*res://scripts/inventory.gd"
+Reputation="*res://scripts/reputation.gd"
 DialogueBox="*uid://b23ffqcnaj3n8"
 SaveManager="*uid://bt2wi7nlmugtw"
 DialogueManager="*uid://c3rodes2l3gxb"

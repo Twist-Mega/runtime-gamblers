@@ -2,10 +2,10 @@ extends Control
 
 @export_file("*.tscn") var game_scene_path: String
 
-@onready var new_game_button: Button = $Menu/NewGameButton
-@onready var load_game_button: Button = $Menu/LoadGameButton
-@onready var settings_button: Button = $Menu/SettingsButton
-@onready var quit_game_button: Button = $Menu/QuitButton
+@onready var new_game_button: Button = $Menu/HBoxContainer/NewGameButton
+@onready var load_game_button: Button = $Menu/HBoxContainer/LoadGameButton
+@onready var settings_button: Button = $Menu/HBoxContainer/SettingsButton
+@onready var quit_game_button: Button = $Menu/HBoxContainer/QuitButton
 @onready var save_load_screen: SaveLoadScreen = %SaveLoadScreen
 #@onready var settings_menu: SettingsMenu = %SettingsMenu
 
@@ -60,4 +60,6 @@ func _start_game() -> void:
 	if game_scene_path.is_empty():
 		push_error("Error in TitleScreen: Game Scene Path is not set in the Inspector")
 		return
+	## Clear leftover MENU/TABLE state from a previous session so HUDs show immediately.
+	GameState.force_state(GameState.State.EXPLORING)
 	get_tree().change_scene_to_file(game_scene_path)

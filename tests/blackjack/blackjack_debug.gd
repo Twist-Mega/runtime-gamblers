@@ -360,6 +360,7 @@ func _play_events(events: Array) -> void:
 			"hand_settled":
 				_show_hand_result(event.result)
 				_log_line(_result_label.text)
+				_apply_reputation(event.result)
 			"wallet_transaction_pending":
 				_log_line("Wallet return pending. Retry Return is available after playback.")
 			"session_finished":
@@ -498,6 +499,15 @@ func _show_hand_result(result: Dictionary) -> void:
 	_result_label.text = "Hand %d: %s | Stake: %d | Returned: %d | Net: %s" % [
 		result.hand_number, result.outcome.to_upper(), result.wager,
 		result.returned_amount, _signed(result.net_change)]
+
+
+## Live table sessions award reputation; standalone debug runs do not.
+func _apply_reputation(result: Dictionary) -> void:
+	if not return_summary_to_host:
+		return
+	match str(result.get("outcome", "")):
+		"win", "blackjack":
+			Reputation.on_blackjack_win()
 
 
 func _finish_reason(reason: String) -> String:
