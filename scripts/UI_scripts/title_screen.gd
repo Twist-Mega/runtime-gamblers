@@ -60,4 +60,6 @@ func _start_game() -> void:
 	if game_scene_path.is_empty():
 		push_error("Error in TitleScreen: Game Scene Path is not set in the Inspector")
 		return
+	## Clear leftover MENU/TABLE state from a previous session so HUDs show immediately.
+	GameState.force_state(GameState.State.EXPLORING)
 	get_tree().change_scene_to_file(game_scene_path)

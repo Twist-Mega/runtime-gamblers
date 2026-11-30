@@ -1,7 +1,5 @@
 extends Node
 
-## Register as an autoload named "Inventory" in Project Settings when ready to wire up.
-
 signal inventory_changed
 
 const STAKE_COUPON := "stake_coupon"
@@ -20,6 +18,33 @@ const CATALOG := {
 }
 
 var _counts: Dictionary = {}
+
+
+func _ready() -> void:
+	add_to_group("saveable")
+
+
+func save_key() -> String:
+	return "inventory"
+
+
+func get_save_data() -> Dictionary:
+	return {"counts": _counts.duplicate(true)}
+
+
+func load_save_data(data: Dictionary) -> void:
+	_counts.clear()
+	var saved: Variant = data.get("counts", {})
+	if typeof(saved) == TYPE_DICTIONARY:
+		for item_id in saved.keys():
+			if CATALOG.has(str(item_id)):
+				_counts[str(item_id)] = maxi(int(saved[item_id]), 0)
+	inventory_changed.emit()
+
+
+func reset_to_defaults() -> void:
+	_counts.clear()
+	inventory_changed.emit()
 
 
 func get_count(item_id: String) -> int:
