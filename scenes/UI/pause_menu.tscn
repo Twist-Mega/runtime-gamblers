@@ -46,6 +46,7 @@ content_margin_bottom = 4.0
 texture = ExtResource("3_kukqi")
 
 [sub_resource type="SystemFont" id="SystemFont_1s2dm"]
+subpixel_positioning = 0
 
 [sub_resource type="Theme" id="Theme_v4r4p"]
 default_font = SubResource("SystemFont_1s2dm")

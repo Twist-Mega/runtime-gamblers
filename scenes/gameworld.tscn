@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" uid="uid://nfnd2xup6qo0" path="res://scenes/table_blackjack.tscn" id="5_8repx"]
 [ext_resource type="PackedScene" uid="uid://bgfr1t8c4vtjr" path="res://scenes/UI/pause_menu.tscn" id="6_28lvv"]
 [ext_resource type="PackedScene" uid="uid://c1d4mvq5hj6l2" path="res://scenes/security_npc.tscn" id="6_667gv"]
-[ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
+[ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"][ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
@@ -165,6 +165,8 @@ press c to exit"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="RepHUD" parent="UI_layer" unique_id=1495685443 instance=ExtResource("7_rephud")]
+
 [node name="PauseMenu" parent="UI_layer" unique_id=1495685442 instance=ExtResource("6_28lvv")]
 
 [node name="BlackjackTables" parent="." unique_id=690257170 instance=ExtResource("5_8repx")]
@@ -225,6 +227,8 @@ position = Vector2(33, 27)
 [node name="leftd_guard" parent="Characters" unique_id=134451354 instance=ExtResource("6_667gv")]
 position = Vector2(-32, 65)
 lines = Array[String](["Don't go causin' trouble in here, punk."])
+lines_high_roller = Array[String](["Oh. Didn't recognize you for a second.", "High roller or not, keep it clean."])
+lines_house_legend = Array[String](["House Legend on the floor… yes sir.", "You need anything, you ask me first."])
 
 [node name="leftd_guard2" parent="Characters" unique_id=1685039934 instance=ExtResource("6_667gv")]
 position = Vector2(-48, -96)
@@ -249,10 +253,14 @@ lines = Array[String](["Don't know what's worse, this or retail..."])
 [node name="leftd_guard7" parent="Characters" unique_id=104065194 instance=ExtResource("6_667gv")]
 position = Vector2(-72, -32)
 lines = Array[String](["New around here, aren't ya'?"])
+lines_high_roller = Array[String](["Been seein' you rack up some serious stacks.", "Guess you're not so new anymore."])
+lines_house_legend = Array[String](["You're that House Legend everyone's talkin' about.", "Kid, you made it."])
 
 [node name="leftd_guard8" parent="Characters" unique_id=704967501 instance=ExtResource("6_667gv")]
 position = Vector2(-136, -144)
 lines = Array[String](["They say the house always wins, but you never know, right?"])
+lines_high_roller = Array[String](["House always wins… 'cept when you're at the table, apparently."])
+lines_house_legend = Array[String](["Forget what I said about the house.", "Around you? The house gets nervous."])
 
 [node name="leftd_guard9" parent="Characters" unique_id=1132139850 instance=ExtResource("6_667gv")]
 position = Vector2(56, -144)
@@ -268,10 +276,14 @@ position = Vector2(120, -40)
 [node name="leftd_guard12" parent="Characters" unique_id=783737068 instance=ExtResource("6_667gv")]
 position = Vector2(120, -40)
 lines = Array[String](["No funny business, capiche?"])
+lines_high_roller = Array[String](["You're solid. Just don't make me regret it."])
+lines_house_legend = Array[String](["Wouldn't dream of hassling a House Legend.", "Floor's yours."])
 
 [node name="leftd_guard13" parent="Characters" unique_id=260325776 instance=ExtResource("6_667gv")]
 position = Vector2(56, -40)
 lines = Array[String](["Go on, step right up."])
+lines_high_roller = Array[String](["VIP lane's open. After you."])
+lines_house_legend = Array[String](["House Legend coming through.", "Right this way."])
 
 [node name="leftd_guard14" parent="Characters" unique_id=1962911827 instance=ExtResource("6_667gv")]
 position = Vector2(144, 32)
@@ -280,30 +292,26 @@ lines = Array[String](["I could go for a quesadilla..."])
 [node name="rightd_guard" parent="Characters" unique_id=1683577118 instance=ExtResource("6_667gv")]
 position = Vector2(31, 65)
 lines = Array[String](["You seen the game last night?", "Crazy stuff!", "Doin' my job? Who are you to talk?"])
+lines_high_roller = Array[String](["Heard you cleaned up last night.", "Heard about your wins. Don't make waves."])
+lines_house_legend = Array[String](["Boss said if I see the Legend, I treat 'em right.", "So uh… hi. Welcome back."])
 
 [node name="topleft_dealer" parent="Characters" unique_id=809234413 instance=ExtResource("12_28lvv")]
 position = Vector2(-88, -159)
-lines = Array[String](["Ready to play?"])
 
 [node name="topright_dealer" parent="Characters" unique_id=1226957879 instance=ExtResource("12_28lvv")]
 position = Vector2(88, -160)
-lines = Array[String](["Ready to play?"])
 
 [node name="midleft_dealer" parent="Characters" unique_id=795098281 instance=ExtResource("12_28lvv")]
 position = Vector2(-87, -65)
-lines = Array[String](["Ready to play?"])
 
 [node name="midright_dealer" parent="Characters" unique_id=1763143995 instance=ExtResource("12_28lvv")]
 position = Vector2(88, -64)
-lines = Array[String](["Ready to play?"])
 
 [node name="bottomleft_dealer" parent="Characters" unique_id=736679552 instance=ExtResource("12_28lvv")]
 position = Vector2(-86, 31)
-lines = Array[String](["Ready to play?"])
 
 [node name="bottomright_dealer" parent="Characters" unique_id=641561517 instance=ExtResource("12_28lvv")]
 position = Vector2(88, 33)
-lines = Array[String](["Ready to play?"])
 
 [connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
