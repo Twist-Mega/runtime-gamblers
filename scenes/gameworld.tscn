@@ -13,17 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"]
 [ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
 [ext_resource type="Resource" uid="uid://pe1w4t3d7wx6" path="res://dialogue/test_dealer.dialogue" id="12_rv83r"]
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
-resource_name = "Casino Sheet"
-texture = ExtResource("2_8vxo5")
-0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-2:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -0.027737617, -8, -0.027737617)
-3:0/0 = 0
-3:0/0/physics_layer_0/polygon_0/points = PackedVector2Array(-0.049139023, -0.04913807, -0.049139023, -8, 8, -8, 8, 8, -8, 8, -8, -0.08705139)
-0:1/0 = 0
-0:1/0/physics_layer_0/po
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
 texture = ExtResource("2_8vxo5")
