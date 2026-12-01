@@ -6,7 +6,7 @@
 script = ExtResource("1_1ymko")
 id = "double_or_nothing"
 display_name = "Double or Nothing"
-description = "#After a win, offer a rematch at 2x stakes. Example: won a $10 game → pay $20 to play again, win pays $20."
+description = "After a win, offer a rematch at 2x stakes."
 is_consumable = true
 price = 25.0
 metadata/_custom_type_script = "uid://dcq5yo1cgvpie"
