@@ -9,6 +9,12 @@ const FakeWallet = preload("res://tests/blackjack/fake_wallet.gd")
 const WalletPort = preload("res://scripts/blackjack/blackjack_wallet_port.gd")
 const TABLE_ID = "development"
 const DEBUG_VIEW_SIZE = Vector2i(1280, 720)
+
+const CardArt = preload("res://scripts/blackjack/card_view.gd")
+const USE_CARD_ART := true  # set to false to restore the text cards
+const CARD_SCALE_AI := 2    # 48x64 on screen
+const CARD_SCALE_MAIN := 4  # 96x128 for you and the dealer
+
 const DEAL_MODES = ["Shuffled", "Player blackjack", "Hit to bust", "Push (stand)", "Dealer bust (stand)"]
 
 @export_range(0, 1000000, 1) var starting_balance: int = 1000
@@ -232,8 +238,12 @@ func _build_seat(seat_id: String, title: String, parent: Node) -> void:
 	_total_labels[seat_id] = _label("No cards", heading)
 	_total_labels[seat_id].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var cards := HFlowContainer.new()
-	cards.custom_minimum_size.x = 64 if seat_id in Rules.AI_SEATS else 82
-	cards.custom_minimum_size.y = 72 if seat_id in Rules.AI_SEATS else 88
+	var card_scale := CARD_SCALE_AI if seat_id in Rules.AI_SEATS else CARD_SCALE_MAIN
+	if USE_CARD_ART:
+		cards.custom_minimum_size = Vector2(24, 32) * card_scale
+	else:
+		cards.custom_minimum_size.x = 64 if seat_id in Rules.AI_SEATS else 82
+		cards.custom_minimum_size.y = 72 if seat_id in Rules.AI_SEATS else 88
 	cards.add_theme_constant_override("h_separation", 8)
 	column.add_child(cards)
 	_card_rows[seat_id] = cards
@@ -473,6 +483,12 @@ func _draw_cards() -> void:
 			row.remove_child(child)
 			child.queue_free()
 		for card in _displayed_cards[seat_id]:
+			if USE_CARD_ART:
+				var art := CardArt.new()
+				art.set_pixel_scale(CARD_SCALE_AI if seat_id in Rules.AI_SEATS else CARD_SCALE_MAIN)
+				art.show_card(card)
+				row.add_child(art)
+				continue
 			var panel := PanelContainer.new()
 			panel.custom_minimum_size = Vector2(64, 72) if seat_id in Rules.AI_SEATS else Vector2(82, 82)
 			var style := StyleBoxFlat.new()
