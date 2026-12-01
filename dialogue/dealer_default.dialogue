@@ -1,9 +1,14 @@
 ~ start
-Dealer: Good evening. Want to play?
-Dealer: The tables are open.
-- Sure thing.
-	Dealer: By all means.
-	=> END
-- Not feeling it.
-	Dealer: As you please.
-	=> END
+
+if Reputation.has_rank(Reputation.Rank.HOUSE_LEGEND)
+	Dealer: House Legend… always an honor.
+	Dealer: Your usual seat's open. Say the word.
+
+elif Reputation.has_rank(Reputation.Rank.HIGH_ROLLER)
+	Dealer: High roller, huh? Pull up a chair.
+	Dealer: Felt's been waiting for someone with real money.
+
+else
+	Dealer: Ready to play?
+
+=> END
