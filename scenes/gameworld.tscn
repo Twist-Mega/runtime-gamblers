@@ -15,6 +15,8 @@
 [ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
 [ext_resource type="Resource" uid="uid://pe1w4t3d7wx6" path="res://dialogue/test_dealer.dialogue" id="12_rv83r"]
 [ext_resource type="Resource" uid="uid://cwwaap55mnvlb" path="res://dialogue/dealer_default.dialogue" id="13_nkjox"]
+[ext_resource type="Script" path="res://scripts/holdem/holdem_table.gd" id="14_holdem_table"]
+[ext_resource type="Script" path="res://scripts/holdem/holdem_table_ui.gd" id="15_holdem_ui"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
@@ -142,6 +144,10 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 12
 text = "Play"
 
+[node name="holdem_table_UI" type="Node" parent="UI_layer"]
+process_mode = 2
+script = ExtResource("15_holdem_ui")
+
 [node name="bar_ui" parent="UI_layer" unique_id=1916513581 instance=ExtResource("4_rv83r")]
 
 [node name="RepHUD" parent="UI_layer" unique_id=1495685443 instance=ExtResource("7_rephud")]
@@ -155,12 +161,17 @@ scale = Vector2(2.115, 2.115)
 
 [node name="BlackjackTables" parent="." unique_id=690257170 instance=ExtResource("5_8repx")]
 position = Vector2(-86, 54)
+script = ExtResource("14_holdem_table")
 
 [node name="21MiddleLeft" parent="BlackjackTables" unique_id=1122741966 instance=ExtResource("5_8repx")]
 position = Vector2(2, -97)
+script = ExtResource("14_holdem_table")
+table_index = 1
 
 [node name="21TopLeft" parent="BlackjackTables" unique_id=502092655 instance=ExtResource("5_8repx")]
 position = Vector2(0, -191)
+script = ExtResource("14_holdem_table")
+table_index = 2
 
 [node name="21BottomRight" parent="BlackjackTables" unique_id=1928121491 instance=ExtResource("5_8repx")]
 position = Vector2(176, 0)
@@ -306,3 +317,6 @@ dialogue = ExtResource("13_nkjox")
 [connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21TopRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables/21MiddleLeft" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables/21TopLeft" to="UI_layer/holdem_table_UI" method="select_table"]
