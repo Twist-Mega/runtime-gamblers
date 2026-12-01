@@ -11,10 +11,13 @@ enum Tier { MISSED, LOWER_PAIR, TOP_PAIR, TOP_PAIR_TOP_KICKER, OVERPAIR, TWO_PAI
 ## The default roll disables pure bluffs. Controllers supply one [0, 1] sample
 ## for an eligible action; identical inputs/rolls always return the same action.
 static func decide(turn: Dictionary, style: int = Profiles.Style.STANDARD, bluff_roll: float = 1.0) -> Dictionary:
+	# Read the selected NPC profile's betting sizes, call limits, and bluff settings.
 	var profile := Profiles.settings(style)
 	var cards: Array[int] = turn.cards
 	var board: Array[int] = turn.board
+	# Evaluate hand strength and possible flush/straight draws using its cards and the board.
 	var hand := assess(cards, board)
+	# Read the engine's legal actions, cost to call, and allowed betting amounts.
 	var legal: Dictionary = turn.legal
 	var to_call: int = legal.to_call
 	var raised: bool = turn.facing_raise
@@ -26,21 +29,27 @@ static func decide(turn: Dictionary, style: int = Profiles.Style.STANDARD, bluff
 	if tier == Tier.MISSED and hand.category >= 4 and not _can_be_beaten(cards, board, hand.score):
 		return {"action": "call" if to_call > 0 else "check"}
 
+	# Board danger can prevent betting and reduce how much this NPC will call.
 	var caution := _caution_limit_bb(hand, cards, board, raised)
+	# Use the hand's tier to select a profile bet size, then convert big blinds to chips.
 	var target: int = profile.postflop_open_to_bb[tier] * big_blind
 	if hand.flush_draw or hand.straight_draw:
 		var draw_targets: Array = profile.get("draw_open_to_bb", [0, 0, 0])
 		target = maxi(target, int(draw_targets[board.size() - 3]) * big_blind)
+	# With nothing to call, choose a legal opening bet, an eligible bluff, or a check.
 	if to_call == 0:
 		if legal.opening_bet and caution < 0:
 			# Only opening bets can shrink to a legal short all-in.
 			target = mini(target, legal.all_in_to)
 			if target > 0 and _legal_target(legal, target):
+				# Bet only after checking the engine's minimum and maximum wager limits.
 				return {"action": "wager", "raise_to": target}
+		# Bluff eligibility also checks legality; the supplied roll decides whether to bluff.
 		if _bluff_eligible(turn, hand, profile) and bluff_roll >= 0.0 and bluff_roll < profile.bluff_chance:
 			return {"action": "wager", "raise_to": int(profile.bluff_to_bb) * big_blind}
-		return {"action": "check"}
+		return {"action": "check"} # No bet selected, so stay in the hand for free.
 
+	# Facing a bet, read this profile's call limit for the hand tier and raise situation.
 	var limits: Array = profile.postflop_raise_call_bb if raised else profile.postflop_first_call_bb
 	var limit_bb: int = limits[tier]
 	if not raised and limit_bb >= 0 and (hand.flush_draw or hand.straight_draw):
@@ -49,7 +58,7 @@ static func decide(turn: Dictionary, style: int = Profiles.Style.STANDARD, bluff
 	if caution >= 0:
 		limit_bb = caution if limit_bb < 0 else mini(limit_bb, caution)
 	if limit_bb >= 0 and to_call > limit_bb * big_blind:
-		return {"action": "fold"}
+		return {"action": "fold"} # Calling costs more than this profile allows here.
 
 	# Only profiles opting in can increase targets or re-raise. Existing styles
 	# retain exact targets and call/fold after raises.
@@ -60,7 +69,9 @@ static func decide(turn: Dictionary, style: int = Profiles.Style.STANDARD, bluff
 		if raise_target > 0 and profile.get("raise_to_minimum", false):
 			raise_target = maxi(raise_target, legal.min_raise_to)
 		if raise_target > 0 and _legal_target(legal, raise_target):
+			# Raise when the profile permits it and the target is a legal wager.
 			return {"action": "wager", "raise_to": raise_target}
+	# The call passed the profile's limits and board caution checks; no raise was selected.
 	return {"action": "call"}
 
 
