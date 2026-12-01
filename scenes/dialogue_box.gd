@@ -3,7 +3,7 @@ extends CanvasLayer
 const CHAR_READ_RATE = 0.0275
 
 #Text and Advance labels accessed as unique names
-@onready var dialogue_container = $DialogueContainer
+@onready var dialogue_container = $BottomStack/DialogueContainer
 @onready var text = %Text
 @onready var advance_symbol = %Advance
 @onready var choices: Control = %Choices
@@ -13,6 +13,7 @@ var dialogue_resource: DialogueResource
 # untyped on purpose: the plugin can return null or {} when there are no lines left
 var current_line
 var in_dialogue := false
+var _extra_game_states: Array = []
 
 enum State {
 	READY,
@@ -66,8 +67,9 @@ func start_dialogue(lines: Array[String]) -> void:
 		queue_dialogue(line)
 
 # Start a conversation from a dialogue file using plugin
-func start_dialogue_from_file(resource: DialogueResource, title: String = "start") -> void:
+func start_dialogue_from_file(resource: DialogueResource, title: String = "start", extra_game_states: Array = []) -> void:
 	dialogue_resource = resource
+	_extra_game_states = extra_game_states.duplicate()
 	in_dialogue = true
 	await _fetch_line(title)
 
@@ -127,7 +129,7 @@ func change_state(next_state):
 			print("Changing state to: State.CHOOSING")
 
 func _fetch_line(id: String) -> void:
-	current_line = await dialogue_resource.get_next_dialogue_line(id)
+	current_line = await dialogue_resource.get_next_dialogue_line(id, _extra_game_states)
 	if not current_line:
 		_end_dialogue()
 		return
@@ -149,6 +151,7 @@ func _end_dialogue() -> void:
 	in_dialogue = false
 	dialogue_resource = null
 	current_line = null
+	_extra_game_states.clear()
 	change_state(State.READY)
 	hide_dialogue()
 

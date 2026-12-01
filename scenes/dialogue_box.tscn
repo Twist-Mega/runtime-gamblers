@@ -10,18 +10,27 @@
 [node name="DialogueBox" type="CanvasLayer" unique_id=102489367]
 script = ExtResource("1_fu8b5")
 
-[node name="DialogueContainer" type="MarginContainer" parent="." unique_id=932125359]
+[node name="BottomStack" type="VBoxContainer" parent="."]
 texture_filter = 1
 anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -66.0
+offset_left = 6.0
+offset_top = -120.0
+offset_right = -6.0
 offset_bottom = -6.0
 grow_horizontal = 2
 grow_vertical = 0
+theme_override_constants/separation = 4
+alignment = 2
 
-[node name="Panel" type="NinePatchRect" parent="DialogueContainer" unique_id=130962255]
+[node name="DialogueContainer" type="MarginContainer" parent="BottomStack" unique_id=932125359]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 0
+
+[node name="Panel" type="NinePatchRect" parent="BottomStack/DialogueContainer" unique_id=130962255]
 layout_mode = 2
 texture = ExtResource("2_hvmm2")
 patch_margin_left = 4
@@ -29,17 +38,17 @@ patch_margin_top = 4
 patch_margin_right = 4
 patch_margin_bottom = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="DialogueContainer" unique_id=569066654]
+[node name="MarginContainer" type="MarginContainer" parent="BottomStack/DialogueContainer" unique_id=569066654]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="HBoxContainer" type="HBoxContainer" parent="DialogueContainer/MarginContainer" unique_id=1082527049]
+[node name="HBoxContainer" type="HBoxContainer" parent="BottomStack/DialogueContainer/MarginContainer" unique_id=1082527049]
 layout_mode = 2
 
-[node name="Text" type="Label" parent="DialogueContainer/MarginContainer/HBoxContainer" unique_id=1856812091]
+[node name="Text" type="Label" parent="BottomStack/DialogueContainer/MarginContainer/HBoxContainer" unique_id=1856812091]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(175, 0)
 layout_mode = 2
@@ -50,23 +59,20 @@ theme_override_font_sizes/font_size = 10
 text = "All your base are belong to us."
 autowrap_mode = 3
 
-[node name="Advance" type="TextureRect" parent="DialogueContainer/MarginContainer/HBoxContainer" unique_id=1726038647]
+[node name="Advance" type="TextureRect" parent="BottomStack/DialogueContainer/MarginContainer/HBoxContainer" unique_id=1726038647]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_vertical = 8
 texture = ExtResource("4_p0wdv")
 stretch_mode = 2
 
-[node name="Choices" type="MarginContainer" parent="." unique_id=635091722]
+[node name="Choices" type="MarginContainer" parent="BottomStack" unique_id=635091722]
 unique_name_in_owner = true
-texture_filter = 1
-custom_minimum_size = Vector2(300, 0)
-offset_left = 10.0
-offset_top = 72.0
-offset_right = 310.0
-offset_bottom = 84.0
+visible = false
+layout_mode = 2
+size_flags_vertical = 0
 
-[node name="Panel" type="NinePatchRect" parent="Choices" unique_id=1201845789]
+[node name="Panel" type="NinePatchRect" parent="BottomStack/Choices" unique_id=1201845789]
 layout_mode = 2
 texture = ExtResource("5_pehjr")
 patch_margin_left = 4
@@ -74,14 +80,14 @@ patch_margin_top = 4
 patch_margin_right = 4
 patch_margin_bottom = 4
 
-[node name="MarginContainer" type="MarginContainer" parent="Choices" unique_id=995497967]
+[node name="MarginContainer" type="MarginContainer" parent="BottomStack/Choices" unique_id=995497967]
 layout_mode = 2
 theme_override_constants/margin_left = 6
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 6
 theme_override_constants/margin_bottom = 6
 
-[node name="ChoiceList" type="VBoxContainer" parent="Choices/MarginContainer" unique_id=870075555]
+[node name="ChoiceList" type="VBoxContainer" parent="BottomStack/Choices/MarginContainer" unique_id=870075555]
 unique_name_in_owner = true
 texture_filter = 1
 layout_mode = 2

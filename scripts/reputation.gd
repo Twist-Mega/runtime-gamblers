@@ -197,6 +197,11 @@ func remaining_rep_this_game() -> int:
 	return maxi(MAX_REP_PER_GAME_SESSION - _rep_earned_this_game, 0)
 
 
+## Quest/misc awards. Ignores the per-game sitting cap; still clamps to max rep.
+func add_reputation(amount: int) -> int:
+	return _grant_rep(amount, amount)
+
+
 func _try_add_rep(amount: int) -> int:
 	return _grant_rep(amount, remaining_rep_this_game())
 

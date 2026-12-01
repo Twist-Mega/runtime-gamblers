@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://dr3qmfltjyjsd"
+path="res://.godot/imported/leftd_guard4_drink.dialogue-375a7625eb07187a2dce7c14539e8df1.tres"
+
+[deps]
+
+source_file="res://dialogue/leftd_guard4_drink.dialogue"
+dest_files=["res://.godot/imported/leftd_guard4_drink.dialogue-375a7625eb07187a2dce7c14539e8df1.tres"]
+
+[params]
+
+defaults=true

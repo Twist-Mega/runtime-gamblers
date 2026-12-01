@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
 [ext_resource type="Resource" uid="uid://pe1w4t3d7wx6" path="res://dialogue/test_dealer.dialogue" id="12_rv83r"]
 [ext_resource type="Resource" uid="uid://cwwaap55mnvlb" path="res://dialogue/dealer_default.dialogue" id="13_nkjox"]
+[ext_resource type="Resource" path="res://dialogue/leftd_guard4_drink.dialogue" id="16_guard4"]
 [ext_resource type="Script" path="res://scripts/holdem/holdem_table.gd" id="14_holdem_table"]
 [ext_resource type="Script" path="res://scripts/holdem/holdem_table_ui.gd" id="15_holdem_ui"]
 
@@ -235,7 +236,7 @@ lines = Array[String](["Phew, here all day again...", "Can't a guy see his wife 
 
 [node name="leftd_guard4" parent="Characters" unique_id=154986728 instance=ExtResource("6_667gv")]
 position = Vector2(-201, -184)
-lines = Array[String](["I am error!"])
+dialogue = ExtResource("16_guard4")
 
 [node name="leftd_guard5" parent="Characters" unique_id=942376734 instance=ExtResource("6_667gv")]
 position = Vector2(-160, 32)
