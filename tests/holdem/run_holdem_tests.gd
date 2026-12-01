@@ -1,9 +1,10 @@
 extends Node
-## Open holdem_tests.tscn and press F6 to run both suites using this Godot build.
+## Open holdem_tests.tscn and press F6 to run all suites using this Godot build.
 
 const SUITES := [
 	{"script": "res://tests/holdem/test_holdem_npc.gd", "log": "holdem-tests.log"},
 	{"script": "res://tests/holdem/test_holdem_wallet.gd", "log": "holdem-wallet-tests.log"},
+	{"script": "res://tests/holdem/test_holdem_world.gd", "log": "holdem-world-tests.log"},
 ]
 
 

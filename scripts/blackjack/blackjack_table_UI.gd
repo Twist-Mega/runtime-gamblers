@@ -28,7 +28,7 @@ func _ready() -> void:
 	$PlayButton.pressed.connect(_on_play_pressed)
 	
 func _on_state_changed(new_state: int) -> void:
-	visible = new_state == GameState.State.TABLE and not is_instance_valid(_blackjack_view)
+	visible = new_state == GameState.State.TABLE and GameState.table_game == GameState.BLACKJACK and not is_instance_valid(_blackjack_view)
 	if visible:
 		_show_table_prompt()
 	####TEST FOR MONEY (works - 10/21)
@@ -42,7 +42,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_play_pressed() -> void:
-	if GameState.state != GameState.State.TABLE or is_instance_valid(_blackjack_view) or not Wallet.can_afford(selected_stake):
+	if GameState.state != GameState.State.TABLE or GameState.table_game != GameState.BLACKJACK or is_instance_valid(_blackjack_view) or not Wallet.can_afford(selected_stake):
 		return
 	_blackjack_view = BlackjackScene.instantiate()
 	_blackjack_view.configure_wallet(GameWallet.new(Wallet))

@@ -368,7 +368,7 @@ func test_other_wallet_activity_and_hud_share_the_same_balance() -> bool:
 	var view := await _view()
 	var hud := Label.new()
 	# Autoload globals are registered after the command-line runner is parsed.
-	hud.set_script(load("res://scripts/wallet_hud.gd"))
+	hud.set_script(load("res://scripts/UI_scripts/wallet_hud.gd"))
 	_views.append(hud)
 	root.add_child(hud)
 	await process_frame

@@ -6,8 +6,9 @@ A casino RPG made in Godot for Capstone II
 
 ## Hold'em buy-ins and wallet
 
-Open `tests/holdem/holdem_debug.tscn` and press **F6**. The saved scene uses the
-official Wallet autoload, shared with blackjack and the game HUD. NPC hole cards
+Press **F5**, start or load a game, approach a **left-side table**, and press **X**.
+Bottom/middle/top select low/mid/high stakes; stakes stay fixed at that world table.
+The game uses the official Wallet autoload, shared with blackjack and the game HUD. NPC hole cards
 are face down during play; live hands are revealed at showdown and folded hands
 stay hidden. The development reveal setting is off by default.
 
@@ -24,12 +25,24 @@ between hands returns the player's remaining chips, including winnings, to the
 current wallet balance. Cash out before switching stakes. Insufficient funds
 prevent a purchase; a failed cash-out preserves the stack and can be retried.
 Losing a complete table stack ends the visit automatically, so the player can
-buy in again directly if the shared wallet can afford it.
+buy in again directly if the shared wallet can afford it. In the world,
+**Cash Out & Leave** returns to exploring. **C** also leaves between hands,
+cashing out first when needed; an active hand must finish before leaving.
+Before buying in or after busting, **Leave Table (C)** exits without a transfer.
+The world stays paused at the table, and its pixel scaling returns when you leave.
 
-For development-only practice, `use_game_wallet = false` bypasses wallet transfers.
-The official wallet currently holds its balance for the running application;
-this change does not add saving across application launches or a new world-table
-interaction. The playable Hold'em entry point remains the scene above.
+Low stakes are open to Tourist (0 rep), mid to Regular (20), and high to
+High Roller (40), matching development's table progression. Profitable completed
+hands award the existing 5 poker reputation points, capped at 20 per paid sitting.
+Completed poker hands also reset the existing blackjack reputation gate. Simply
+buying in and leaving does not. Save from the pause menu after cashing out to
+preserve the wallet and reputation using development's existing save system.
+
+For standalone testing, open `tests/holdem/holdem_debug.tscn` and press **F6**.
+That scene retains its stakes picker and real Wallet, but starts outside the world
+and its save-slot flow. For development-only practice, `use_game_wallet = false`
+bypasses wallet transfers. World entry always uses the real Wallet and conceals
+NPC cards, regardless of standalone testing settings.
 
 ## Hold'em NPC profiles
 
@@ -143,18 +156,22 @@ fold. Dangerous boards can suppress bets and tighten calls on later streets or
 against raises. Shared board combinations are not automatically private strength.
 The policy uses only its own hole cards and public information, with no bluffing.
 
-To run both the NPC and wallet/display suites, open
+To run the NPC, wallet/display, and world integration suites, open
 `tests/holdem/holdem_tests.tscn` and press **F6**. Individual suites can also run:
 
 ```text
 godot --headless --path . --log-file .godot/holdem-tests.log --script res://tests/holdem/test_holdem_npc.gd
 godot --headless --path . --log-file .godot/holdem-wallet-tests.log --script res://tests/holdem/test_holdem_wallet.gd
+godot --headless --path . --log-file .godot/holdem-world-tests.log --script res://tests/holdem/test_holdem_world.gd
 ```
 
 The suite includes complete hands at all three stakes and checks legal NPC actions
 and chip conservation. The wallet suite uses the actual Wallet and checks selected
 buy-ins, shared HUD updates, payouts/losses, repeated transactions, retries, and
-card concealment through showdown/all-in playback. Use your Godot executable's
+card concealment through showdown/all-in playback. The world suite checks all six
+table routes, reputation locks and rewards, dialogue guards, exit/cash-out retries,
+scaling restoration, pause-menu balance, and save/load with an isolated test file.
+It never writes to the player's save slots. Use your Godot executable's
 full path if it is not on PATH.
 
 ## Blackjack
@@ -168,7 +185,7 @@ stakes, up to five hands, leaving between hands, unlocks, and transactions throu
 a wallet interface. Its tests use a fake wallet. A
 [development display](docs/blackjack_debug_display.md) supports manual play.
 The gameworld reuses that display through an adapter to the official Wallet.
-Final artwork and saving money across application launches remain future work.
+Final artwork remains future work. Development's pause-menu save slots preserve money.
 
 ## Play blackjack in the gameworld
 
@@ -193,7 +210,7 @@ Each table's stake stays fixed for its session. **Play Again** uses that same
 table and stake; both Play and Play Again require enough money for that stake.
 The blackjack display and green summary also show the selected table's stake.
 
-The left tables have no blackjack interaction or UI yet. Gameworld play uses
+The left tables open Hold'em. Gameworld play uses
 the official Wallet, which starts at 100 on a fresh launch and also supplies the
 pause menu's balance. Opening Play takes no money; Start Hand deducts one stake.
 Play Again is disabled when another stake is unaffordable. Leaving before the

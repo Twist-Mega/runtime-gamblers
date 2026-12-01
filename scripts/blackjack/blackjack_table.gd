@@ -33,7 +33,7 @@ func _unhandled_input(event: InputEvent) -> void:
 					rank, needed, Reputation.get_reputation()])
 				get_viewport().set_input_as_handled()
 				return
-			elif GameState.request_state(GameState.State.TABLE):
+			elif GameState.request_table(GameState.BLACKJACK):
 				table_selected.emit(table_id, stake_amount)
 			else:
 				return

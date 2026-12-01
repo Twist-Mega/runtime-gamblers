@@ -1,6 +1,10 @@
 extends Control
 
-## Builds the standalone Hold'em screen and sends player and NPC actions to the
+signal closed
+signal visit_started
+signal hand_settled(net_change: int)
+
+## Builds the Hold'em screen and sends player and NPC actions to the
 ## hand engine. Displays the engine's table state, card reveals, and payouts.
 ## In Wallet mode, the buy-in funds a table visit and cash-out returns the settled stack.
 
@@ -66,6 +70,39 @@ var _saved_scaling: Dictionary = {}
 var _npc_rngs: Dictionary = {}
 var _npc_styles: Dictionary = {}
 var _npc_style_rng := RandomNumberGenerator.new()
+var _world_table := false
+var _close_requested := false
+var _leave: Button
+var _hand_starting_stack := 0
+var _reported_hand_number := 0
+
+
+## Call before adding to the tree. World tables use fixed stakes and the real Wallet.
+func configure_world_table(index: int) -> bool:
+	if is_inside_tree() or index < 0 or index >= TABLES.size():
+		return false
+	_table_index = index
+	_world_table = true
+	use_game_wallet = true
+	debug_reveal_npc_cards = false
+	return true
+
+
+## C leaves an idle table, cashing out first when chips are still seated.
+func _unhandled_input(event: InputEvent) -> void:
+	if _world_table and event.is_action_pressed("cancel"):
+		_request_close()
+		get_viewport().set_input_as_handled()
+
+
+func _request_close() -> void:
+	if not _world_table or _close_requested or _busy or _hand.get_view().actor >= 0:
+		return
+	if _seated:
+		_leave_table()
+	else:
+		_close_requested = true
+		closed.emit()
 
 
 ## Build the controls and show the initial table when Godot opens the scene.
@@ -83,9 +120,9 @@ func _ready() -> void:
 	_refresh(_hand.get_view())
 
 
-## Save the window settings and apply the standalone table's 1280 by 720 layout.
+## Save the window settings and apply the table's 1280 by 720 layout.
 func _configure_window() -> void:
-	if get_parent() != get_tree().root:
+	if not _world_table and get_parent() != get_tree().root:
 		return
 	var window := get_window()
 	_saved_scaling = {
@@ -149,6 +186,10 @@ func _build_table() -> void:
 		_table_picker.add_item(table.name)
 	_table_picker.item_selected.connect(_change_table)
 	header.add_child(_table_picker)
+	_table_picker.select(_table_index)
+	_table_picker.visible = not _world_table
+	_leave = _button(header, "LeaveTable", "Leave Table (C)", _request_close)
+	_leave.visible = _world_table
 
 	_normal_seat = _panel_style(Color("1d3044"), Color("365779"), 10)
 	_active_seat = _panel_style(Color("30485b"), ACTIVE_COLOR, 10)
@@ -312,7 +353,7 @@ func _draw_card(slot: Dictionary, card: int, face_down: bool = false) -> void:
 
 ## The active table stays fixed until all player chips have been cashed out.
 func _change_table(index: int) -> void:
-	if _busy or _seated or _hand.get_view().actor >= 0:
+	if _world_table or _busy or _seated or _hand.get_view().actor >= 0:
 		_table_picker.select(_table_index)
 		return
 	if index < 0 or index >= TABLES.size():
@@ -340,7 +381,7 @@ func _wallet_changed(balance: int) -> void:
 
 ## Debit the selected buy-in once per visit, before allowing a hand to be dealt.
 func _sit_down() -> void:
-	if not use_game_wallet or _busy or _seated or _lineup.size() < 2 or _hand.get_view().actor >= 0:
+	if not use_game_wallet or _close_requested or _busy or _seated or _lineup.size() < 2 or _hand.get_view().actor >= 0:
 		return
 	_busy = true
 	var transaction_id := "holdem:%d:%d:buy-in" % [get_instance_id(), _visit_number]
@@ -348,7 +389,9 @@ func _sit_down() -> void:
 		_hand = Hand.new(_table_buy_in())
 		_randomize_npc_styles()
 		_seated = true
+		_reported_hand_number = 0
 		_wallet_status.hide()
+		visit_started.emit()
 	else:
 		_wallet_status.text = "Buy-in failed. Check your Wallet balance."
 		_wallet_status.show()
@@ -358,9 +401,10 @@ func _sit_down() -> void:
 
 ## Return the player's settled stack before opening another table visit.
 func _leave_table() -> void:
-	if not _seated or _busy or _hand.get_view().actor >= 0:
+	if not _seated or _close_requested or _busy or _hand.get_view().actor >= 0:
 		return
 	_busy = true
+	var cashed_out := false
 	var chips := _hand.get_seat_stack(PLAYER)
 	var transaction_id := "holdem:%d:%d:cash-out" % [get_instance_id(), _visit_number]
 	if _wallet.apply_transaction(transaction_id, chips):
@@ -369,20 +413,26 @@ func _leave_table() -> void:
 		_hand = Hand.new(_table_buy_in())
 		_npc_styles.clear()
 		_wallet_status.text = "Cashed out %d chips." % chips
+		cashed_out = true
 	else:
 		_wallet_status.text = "Cash-out failed. Select Cash Out to retry."
 	_wallet_status.show()
 	_busy = false
 	_refresh(_hand.get_view())
+	if cashed_out and _world_table:
+		_close_requested = true
+		closed.emit()
 
 
 ## Deal with the selected stakes, log the blinds, and play any opening NPC turns.
 func _start_hand() -> void:
 	var table: Dictionary = TABLES[_table_index]
-	if _busy or (use_game_wallet and not _seated):
+	if _close_requested or _busy or (use_game_wallet and not _seated):
 		return
+	var starting_stack := _hand.get_seat_stack(PLAYER)
 	if not _hand.start(_lineup, table.small_blind, table.big_blind, table.cap):
 		return
+	_hand_starting_stack = starting_stack
 	_busy = true
 	var view := _hand.get_view()
 	_history.clear()
@@ -391,6 +441,7 @@ func _start_hand() -> void:
 	await _present_turn(view, 0)
 	await _take_npc_turns()
 	_busy = false
+	_report_settled_hand()
 	_refresh(_hand.get_view())
 
 
@@ -404,7 +455,17 @@ func _player_action(action: String) -> void:
 	await _play_turn(PLAYER, action, int(_amount.value))
 	await _take_npc_turns()
 	_busy = false
+	_report_settled_hand()
 	_refresh(_hand.get_view())
+
+
+## Report a completed hand once, after all board/payout playback has finished.
+func _report_settled_hand() -> void:
+	var view := _hand.get_view()
+	if view.street != Hand.Street.COMPLETE or view.hand_number <= _reported_hand_number:
+		return
+	_reported_hand_number = view.hand_number
+	hand_settled.emit(_hand.get_seat_stack(PLAYER) - _hand_starting_stack)
 
 
 ## Generate each NPC slot independently, with replacement: exactly four equally
@@ -611,11 +672,14 @@ func _refresh_seat(seat_id: int, view: Dictionary, starting_stack: int) -> void:
 ## Show and enable controls based on whose turn it is, legal wagers, and playback.
 func _sync_actions(view: Dictionary) -> void:
 	var hand_active: bool = view.actor >= 0
-	_table_picker.disabled = _busy or hand_active or _seated
+	_table_picker.disabled = _world_table or _busy or hand_active or _seated
+	_leave.disabled = _close_requested or _busy or hand_active
+	_leave.text = "Cash Out & Leave (C)" if _seated else "Leave Table (C)"
+	_leave.tooltip_text = "Finish the current hand before leaving." if _busy or hand_active else ""
 	_buy_in.visible = use_game_wallet and not _seated
 	_buy_in.text = "Buy In (%d)" % _table_buy_in()
 	_cash_out.visible = _seated and not hand_active and not _busy
-	_cash_out.text = "Cash Out (%d)" % _hand.get_seat_stack(PLAYER)
+	_cash_out.text = ("Cash Out & Leave (%d)" if _world_table else "Cash Out (%d)") % _hand.get_seat_stack(PLAYER)
 	if use_game_wallet:
 		_wallet_changed(_wallet.money)
 	_start.visible = not hand_active and not _busy and (not use_game_wallet or _seated)

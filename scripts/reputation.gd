@@ -47,7 +47,7 @@ const MED_STAKE_MAX := 10
 
 var reputation: int = STARTING_REP
 
-## Rep earned during the current poker sitting (resets when switching games).
+## Rep earned during the current poker sitting.
 var _rep_earned_this_game: int = 0
 ## Which game last awarded or tracked rep ("poker", "blackjack", …).
 var _active_game_id: String = ""
@@ -149,6 +149,13 @@ func begin_game(game_id: String) -> void:
 	if game_id == _active_game_id:
 		return
 	_active_game_id = game_id
+	_rep_earned_this_game = 0
+
+
+## A successful poker buy-in starts a new sitting, even after another poker sitting.
+## Buying in alone does not unlock blackjack rep; a hand must finish first.
+func begin_poker_sitting() -> void:
+	_active_game_id = "poker"
 	_rep_earned_this_game = 0
 
 

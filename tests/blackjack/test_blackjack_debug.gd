@@ -1,7 +1,7 @@
 extends SceneTree
 ## Exercise the actual display scene and its buttons, including queued playback.
 
-const DebugScene = preload("res://tests/blackjack/blackjack_debug.tscn")
+var _debug_scene: PackedScene
 
 var _failures: int = 0
 var _checks: int = 0
@@ -13,6 +13,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The live display references Reputation. Autoload globals are registered
+	# after the command-line runner is parsed, so load it once startup finishes.
+	_debug_scene = load("res://tests/blackjack/blackjack_debug.tscn")
 	var names: Array[String] = []
 	for method in get_method_list():
 		if String(method.name).begins_with("test_"):
@@ -40,7 +43,7 @@ func _equal(actual: Variant, expected: Variant, message: String) -> void:
 
 
 func _view(balance: int = 1000, delay: float = 0.0, seats: Array = [], hosted: bool = false) -> Control:
-	var view: Control = DebugScene.instantiate()
+	var view: Control = _debug_scene.instantiate()
 	view.return_summary_to_host = hosted
 	view.starting_balance = balance
 	view.deal_delay = delay
@@ -114,7 +117,7 @@ func test_embedded_display_preserves_host_window_scaling() -> bool:
 	var original_stretch := root.content_scale_stretch
 	var host := Control.new()
 	root.add_child(host)
-	var view: Control = DebugScene.instantiate()
+	var view: Control = _debug_scene.instantiate()
 	host.add_child(view)
 	await process_frame
 	await _idle(view)
