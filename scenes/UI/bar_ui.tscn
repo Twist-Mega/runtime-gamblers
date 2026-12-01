@@ -1,0 +1,158 @@
+[gd_scene format=3 uid="uid://i1v0or2x18m4"]
+
+[ext_resource type="Script" uid="uid://dvswchvi0um0x" path="res://scripts/bar/bar_UI.gd" id="1_m6poj"]
+[ext_resource type="FontFile" uid="uid://b4rudpb08fwup" path="res://assets/fonts/Tiny5-Regular.ttf" id="1_xkrrc"]
+[ext_resource type="Texture2D" uid="uid://ncxr03lrgijh" path="res://assets/pngtree-male-bartender-mix-a-drink-png-image_15969933.png" id="3_f8jo6"]
+
+[sub_resource type="Theme" id="Theme_f8jo6"]
+default_font = ExtResource("1_xkrrc")
+default_font_size = 12
+
+[node name="bar_ui" type="Control" unique_id=1916513581]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_f8jo6")
+script = ExtResource("1_m6poj")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=66606146]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 4
+color = Color(0, 0, 0, 0.4)
+
+[node name="Layout" type="MarginContainer" parent="." unique_id=2005989090]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -19.0
+offset_bottom = 19.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 15
+
+[node name="Background" type="PanelContainer" parent="Layout" unique_id=1444093270]
+layout_mode = 2
+
+[node name="padding" type="MarginContainer" parent="Layout/Background" unique_id=827745112]
+layout_mode = 2
+theme_override_constants/margin_left = 7
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 7
+theme_override_constants/margin_bottom = 10
+
+[node name="Main" type="VBoxContainer" parent="Layout/Background/padding" unique_id=1368914531]
+layout_mode = 2
+
+[node name="Top" type="HBoxContainer" parent="Layout/Background/padding/Main" unique_id=1218746405]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ItemPanel" type="PanelContainer" parent="Layout/Background/padding/Main/Top" unique_id=1232320417]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="Layout/Background/padding/Main/Top/ItemPanel" unique_id=301990405]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="ItemList" type="VBoxContainer" parent="Layout/Background/padding/Main/Top/ItemPanel/ScrollContainer" unique_id=1532824478]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SidePanel" type="VBoxContainer" parent="Layout/Background/padding/Main/Top" unique_id=391626698]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="InfoPanel" type="PanelContainer" parent="Layout/Background/padding/Main/Top/SidePanel" unique_id=1943401378]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel" unique_id=12190629]
+layout_mode = 2
+
+[node name="DescLabel" type="Label" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel/VBoxContainer" unique_id=1204789232]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(80, 50)
+custom_maximum_size = Vector2(100, 75)
+layout_mode = 2
+autowrap_mode = 3
+
+[node name="QtyRow" type="HBoxContainer" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel/VBoxContainer" unique_id=443851473]
+layout_mode = 2
+
+[node name="QtyUpButton" type="Button" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel/VBoxContainer/QtyRow" unique_id=1631872083]
+unique_name_in_owner = true
+layout_mode = 2
+text = "<"
+
+[node name="QtyLabel" type="Label" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel/VBoxContainer/QtyRow" unique_id=772504576]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="QtyDownButton" type="Button" parent="Layout/Background/padding/Main/Top/SidePanel/InfoPanel/VBoxContainer/QtyRow" unique_id=1823080568]
+unique_name_in_owner = true
+layout_mode = 2
+text = ">"
+
+[node name="ButtonRow" type="HBoxContainer" parent="Layout/Background/padding/Main/Top/SidePanel" unique_id=779643340]
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="Layout/Background/padding/Main/Top/SidePanel/ButtonRow" unique_id=257448725]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_xkrrc")
+theme_override_font_sizes/font_size = 12
+text = "Cancel(C)"
+
+[node name="BuyButton" type="Button" parent="Layout/Background/padding/Main/Top/SidePanel/ButtonRow" unique_id=285548571]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_xkrrc")
+theme_override_font_sizes/font_size = 12
+text = "Buy(X)"
+
+[node name="MoneyPanel" type="PanelContainer" parent="Layout/Background/padding/Main/Top/SidePanel" unique_id=483944971]
+layout_mode = 2
+
+[node name="MoneyLabel" type="Label" parent="Layout/Background/padding/Main/Top/SidePanel/MoneyPanel" unique_id=1530904589]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Bottom" type="Control" parent="Layout/Background/padding/Main" unique_id=1773846307]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Layout/Background/padding/Main/Bottom" unique_id=1377133238]
+layout_mode = 0
+offset_right = 265.0
+offset_bottom = 40.0
+
+[node name="SpeechLabel" type="Label" parent="Layout/Background/padding/Main/Bottom/HBoxContainer" unique_id=1408462806]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 30)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("1_xkrrc")
+autowrap_mode = 3
+
+[node name="TextureRect" type="TextureRect" parent="Layout/Background/padding/Main/Bottom/HBoxContainer" unique_id=1144363167]
+custom_minimum_size = Vector2(50, 25)
+layout_mode = 2
+texture = ExtResource("3_f8jo6")
+expand_mode = 1

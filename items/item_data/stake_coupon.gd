@@ -1,13 +1,17 @@
-class_name StakeCoupon
-extends RefCounted
+class_name Stake_Coupon extends ItemData
 
-## Halves buy-in; win payout stays the full table stake.
-## Example: stake 10 → pay 5 with a coupon, still make 10 on a win.
+#default value for a stake_coupon: can be overridden in .tres
+#(e.g., you can also use this script to make a 0.75 or 0.25 multiplier coupon)
+@export var stake_multiplier := 0.5
 
 const ID := "stake_coupon"
 
+#TODO
+func use() -> bool:
+		return false
 
-## Cost to enter a table. Halved when a coupon will be used.
+
+# Cost to enter a table. Halved when a coupon will be used.
 static func buy_in_cost(table_stake: int, use_coupon: bool = true) -> int:
 	if table_stake <= 0:
 		return 0

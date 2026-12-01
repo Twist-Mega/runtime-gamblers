@@ -1,5 +1,19 @@
 extends CharacterBody2D
 
+##DEBUG
+func _unhandled_input(event: InputEvent) -> void:
+	if not OS.is_debug_build():
+		return
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.keycode:
+			KEY_F1:
+				Inventory.add_item("Budweiser")
+				print("Added Budweiser. Count: ", Inventory.get_count("Budweiser"))
+			KEY_F2:
+				print("Used: ", Inventory.use_item("Budweiser"))
+				print("walk_speed multiplier: ", PlayerBuffs.get_multiplier("walk_speed"))
+
+
 
 const SPEED = 64.0
 
@@ -43,7 +57,7 @@ func process_movement() -> void:
 	if not directions_pressed.is_empty():
 		direction = directions_pressed.back()
 	
-	velocity = direction * SPEED
+	velocity = direction * SPEED * PlayerBuffs.get_multiplier("walk_speed")
 	
 	process_animation(direction)
 	

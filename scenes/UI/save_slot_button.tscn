@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://bekk1n17dollr" path="res://scripts/UI_scripts/save_slot_button.gd" id="1_c46mp"]
 
 [node name="SaveSlotButton" type="Button" unique_id=252872736]
-custom_minimum_size = Vector2(100, 25)
+custom_minimum_size = Vector2(125, 25)
 theme_override_font_sizes/font_size = 8
 script = ExtResource("1_c46mp")
 
