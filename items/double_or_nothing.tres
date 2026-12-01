@@ -10,5 +10,5 @@ display_name = "Double or Nothing"
 icon = ExtResource("1_bo8qb")
 description = "After a win, offer a rematch at 2x stakes."
 is_consumable = true
-price = 25.0
+price = 5.0
 metadata/_custom_type_script = "uid://dcq5yo1cgvpie"

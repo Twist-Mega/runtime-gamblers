@@ -12,5 +12,5 @@ display_name = "Budweiser"
 icon = ExtResource("1_jl1cq")
 description = "Yum!"
 is_consumable = true
-price = 8.0
+price = 1.0
 metadata/_custom_type_script = "uid://dh5gbshk861l4"

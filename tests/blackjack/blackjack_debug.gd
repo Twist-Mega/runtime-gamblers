@@ -55,6 +55,11 @@ var _fail_button: Button
 var _fast_forward: bool = false
 var _ai_moves_seen: Dictionary = {}
 var _saved_window_scaling: Dictionary = {}
+var _use_item_button: Button
+var _item_panel: PanelContainer
+var _item_list: VBoxContainer
+var _item_status_label: Label
+var _item_panel_open: bool = false
 
 
 func _ready() -> void:
@@ -153,6 +158,11 @@ func _build_ui() -> void:
 		var button := _button(entry[1], actions, _request.bind(entry[0]))
 		button.name = entry[0]
 		_buttons[entry[0]] = button
+	_use_item_button = _button("Use Item", actions, _open_item_panel)
+	_use_item_button.name = "use_item"
+	_item_status_label = _label("", content)
+	_item_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_build_item_panel()
 	_buttons.acknowledge_result.visible = false
 	_buttons.open_blackjack.visible = _provided_wallet == null
 	_build_seat("dealer", "Dealer", content)
@@ -208,6 +218,148 @@ func _button(text: String, parent: Node, callback: Callable) -> Button:
 	button.pressed.connect(callback)
 	parent.add_child(button)
 	return button
+
+
+func _build_item_panel() -> void:
+	_item_panel = PanelContainer.new()
+	_item_panel.visible = false
+	_item_panel.z_index = 20
+	_item_panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
+	_item_panel.custom_minimum_size = Vector2(360, 220)
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("162536")
+	style.set_corner_radius_all(8)
+	style.content_margin_left = 16
+	style.content_margin_right = 16
+	style.content_margin_top = 12
+	style.content_margin_bottom = 12
+	_item_panel.add_theme_stylebox_override("panel", style)
+	add_child(_item_panel)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	_item_panel.add_child(box)
+	_label("Your items", box, 20)
+	_item_list = VBoxContainer.new()
+	_item_list.add_theme_constant_override("separation", 6)
+	box.add_child(_item_list)
+	var empty := _label("No usable items right now.", _item_list)
+	empty.name = "EmptyHint"
+	var row := HFlowContainer.new()
+	box.add_child(row)
+	_button("Clear selection", row, _clear_armed_item)
+	_button("Close", row, _close_item_panel)
+
+
+func _open_item_panel() -> void:
+	if _busy or _item_panel_open:
+		return
+	if not _can_use_items_now():
+		return
+	_item_panel_open = true
+	_refresh_item_panel()
+	_item_panel.visible = true
+	_sync_controls()
+
+
+func _close_item_panel() -> void:
+	_item_panel_open = false
+	if is_instance_valid(_item_panel):
+		_item_panel.visible = false
+	_sync_controls()
+
+
+func _refresh_item_panel() -> void:
+	for child in _item_list.get_children():
+		_item_list.remove_child(child)
+		child.queue_free()
+	var usable := _usable_item_ids()
+	if usable.is_empty():
+		_label("No usable items right now.", _item_list)
+		return
+	for item_id in usable:
+		var item: ItemData = ItemRegistry.get_item(item_id)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		var icon: Texture2D = item.icon if item != null else null
+		if icon == null and item_id == "double_or_nothing":
+			icon = load("res://assets/items/item_double_or_nothing.png") as Texture2D
+		if icon != null:
+			var icon_rect := TextureRect.new()
+			icon_rect.texture = icon
+			icon_rect.custom_minimum_size = Vector2(32, 32)
+			icon_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			icon_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			row.add_child(icon_rect)
+		var button := Button.new()
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.text = "%s x%d" % [item.display_name, Inventory.get_count(item_id)]
+		button.pressed.connect(_select_item.bind(item_id))
+		row.add_child(button)
+		_item_list.add_child(row)
+
+
+func _usable_item_ids() -> Array[String]:
+	var ids: Array[String] = []
+	if not _can_use_items_now():
+		return ids
+	if Inventory.has_item("stake_coupon"):
+		ids.append("stake_coupon")
+	if _can_use_double_or_nothing():
+		ids.append("double_or_nothing")
+	return ids
+
+
+func _can_use_items_now() -> bool:
+	return not _busy and str(_state.get("phase", "")) in ["READY", "BETWEEN_HANDS"]
+
+
+func _can_use_double_or_nothing() -> bool:
+	if str(_state.get("phase", "")) != "BETWEEN_HANDS":
+		return false
+	if not Inventory.has_item("double_or_nothing"):
+		return false
+	var results: Array = _state.get("results", [])
+	if results.is_empty():
+		return false
+	var last: Dictionary = results[-1]
+	if str(last.get("outcome", "")) not in ["win", "blackjack"]:
+		return false
+	var cost: int = Double_or_Nothing.doubled_stake(int(last.get("wager", 0)))
+	return cost > 0 and int(_state.get("balance", 0)) >= cost
+
+
+func _select_item(item_id: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	_sync_controls()
+	var response: Dictionary = _session.arm_item(item_id)
+	_state = response.state
+	if response.accepted:
+		_log_line("Armed item: %s." % item_id)
+		_close_item_panel()
+	else:
+		_status_label.text = response.error.message
+		_log_line("Item rejected: " + response.error.message)
+		_refresh_item_panel()
+	_refresh_view()
+	_busy = false
+	_sync_controls()
+
+
+func _clear_armed_item() -> void:
+	if _busy:
+		return
+	_busy = true
+	_sync_controls()
+	var response: Dictionary = _session.arm_item("")
+	_state = response.state
+	_log_line("Cleared armed item.")
+	_refresh_view()
+	_close_item_panel()
+	_busy = false
+	_sync_controls()
 
 
 func _build_seat(seat_id: String, title: String, parent: Node) -> void:
@@ -280,6 +432,7 @@ func _fail_next_return() -> void:
 func _request(action: String) -> void:
 	if _busy:
 		return
+	_close_item_panel()
 	_busy = true
 	_sync_controls()
 	var response: Dictionary
@@ -332,6 +485,14 @@ func _play_events(events: Array) -> void:
 				_log_line("Stake selected: %d per hand." % event.stake.amount)
 			"hand_started":
 				_progress_label.text = "Hand %d / %d | Completed: %d" % [event.hand_number, _state.max_hands, _state.hands_played]
+				if str(event.get("used_item", "")) != "":
+					_log_line("Used item: %s (buy-in %d, wager %d)." % [
+						event.used_item, event.get("buy_in_cost", event.wager), event.wager])
+			"item_armed":
+				if str(event.get("item_id", "")).is_empty():
+					_log_line("Item selection cleared.")
+				else:
+					_log_line("Item ready for next hand: %s." % event.item_id)
 			"round_started":
 				_reset_cards()
 				_fast_forward = false
@@ -437,6 +598,7 @@ func _refresh_view() -> void:
 	_status_label.text = prompts.get(_state.phase, "")
 	if _state.phase == "PLAYING" and "advance_table" in _state.legal_actions:
 		_status_label.text = "Table finishing quickly..." if _fast_forward else "Other seats are playing..."
+	_update_item_status()
 	if _state.hand != null:
 		for seat in _state.hand.seats:
 			var hand: Dictionary = seat.hands[0]
@@ -468,12 +630,32 @@ func _refresh_view() -> void:
 func _sync_controls() -> void:
 	var legal: Array = _state.get("legal_actions", [])
 	for action in _buttons:
-		_buttons[action].disabled = _busy or action not in legal
+		_buttons[action].disabled = _busy or _item_panel_open or action not in legal
 	_buttons.acknowledge_result.visible = not _busy and "acknowledge_result" in legal
 	_buttons.start_next_hand.text = "Start Hand" if _state.get("hand_number", 0) == 0 else "Next Hand"
-	_mode.disabled = _provided_wallet != null or _busy or _state.get("phase") not in ["SELECTING_STAKE", "READY", "BETWEEN_HANDS", "CLOSED"]
-	_reset_button.disabled = _provided_wallet != null or _busy
-	_fail_button.disabled = _provided_wallet != null or _busy or _state.get("phase") not in ["READY", "PLAYING", "BETWEEN_HANDS"]
+	_mode.disabled = _provided_wallet != null or _busy or _item_panel_open or _state.get("phase") not in ["SELECTING_STAKE", "READY", "BETWEEN_HANDS", "CLOSED"]
+	_reset_button.disabled = _provided_wallet != null or _busy or _item_panel_open
+	_fail_button.disabled = _provided_wallet != null or _busy or _item_panel_open or _state.get("phase") not in ["READY", "PLAYING", "BETWEEN_HANDS"]
+	if is_instance_valid(_use_item_button):
+		_use_item_button.disabled = _busy or _item_panel_open or not _can_use_items_now() or _usable_item_ids().is_empty()
+
+
+func _update_item_status() -> void:
+	if not is_instance_valid(_item_status_label):
+		return
+	var armed: String = str(_state.get("armed_item_id", ""))
+	if armed.is_empty():
+		_item_status_label.text = ""
+		return
+	var item: ItemData = ItemRegistry.get_item(armed)
+	var name := item.display_name if item != null else armed
+	match armed:
+		"stake_coupon":
+			_item_status_label.text = "Item ready: %s (next buy-in halved)." % name
+		"double_or_nothing":
+			_item_status_label.text = "Item ready: %s (next hand at double stakes)." % name
+		_:
+			_item_status_label.text = "Item ready: %s." % name
 
 
 func _draw_cards() -> void:
