@@ -32,7 +32,8 @@ func open(new_mode: Mode) -> void:
 		if SaveManager.has_save(slot):
 			var saved_at: String = SaveManager.get_slot_info(slot).get("saved_at", "")
 			var wallet_data: Dictionary = SaveManager.get_slot_data(slot, "wallet")
-			button.show_save(int(wallet_data.get("money", 0)), saved_at)
+			var rep_data: Dictionary = SaveManager.get_slot_data(slot, "reputation")
+			button.show_save(int(wallet_data.get("money", 0)), int(rep_data.get("reputation", 0)), saved_at)
 			button.set_available(true)
 		else:
 			button.show_empty()

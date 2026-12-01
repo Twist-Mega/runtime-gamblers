@@ -2,10 +2,12 @@ class_name SaveSlotButton
 extends Button
 
 @onready var money_label: Label = %MoneyLabel
+@onready var rep_label: Label = %RepLabel
 @onready var date_label: Label = %DateLabel
 
-func show_save(money: int, saved_at: String) -> void:
+func show_save(money: int, rep: int, saved_at: String) -> void:
 	money_label.text = "Money: %d" % money
+	rep_label.text = "Rep: %d" % rep
 	date_label.text = _format_date(saved_at)
 
 func show_empty() -> void:
