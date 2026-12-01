@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="Stake_Coupon" format=3 uid="uid://26uhoer402ao"]
 
+[ext_resource type="Texture2D" uid="uid://btsey3sblp3ow" path="res://assets/items/item_stake_coupon.png" id="1_7nray"]
 [ext_resource type="Script" uid="uid://uameruovql7b" path="res://items/item_data/stake_coupon.gd" id="1_j8f1m"]
 
 [resource]
 script = ExtResource("1_j8f1m")
 id = "stake_coupon"
 display_name = "Stake Coupon"
+icon = ExtResource("1_7nray")
 description = "Halves the buy-in for one hand"
 is_consumable = true
 price = 50000.0
