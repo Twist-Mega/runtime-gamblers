@@ -4,6 +4,159 @@ A casino RPG made in Godot for Capstone II
 #Brendan is pushing >:{
 #Hunter is now pushing...
 
+## Hold'em buy-ins and wallet
+
+Open `tests/holdem/holdem_debug.tscn` and press **F6**. The saved scene uses the
+official Wallet autoload, shared with blackjack and the game HUD. NPC hole cards
+are face down during play; live hands are revealed at showdown and folded hands
+stay hidden. The development reveal setting is off by default.
+
+| Table | Small / big blind | Cap per street | Buy-in |
+| --- | --- | --- | --- |
+| Low | 1 / 2 | 10 | 25 |
+| Mid | 2 / 4 | 20 | 50 |
+| High | 4 / 8 | 40 | 100 |
+
+Choose a table and click **Buy In** to transfer that amount from the wallet into
+table chips. Each NPC starts the visit with the same selected stack. Stacks carry
+between hands; starting another hand does not charge another buy-in. **Cash Out**
+between hands returns the player's remaining chips, including winnings, to the
+current wallet balance. Cash out before switching stakes. Insufficient funds
+prevent a purchase; a failed cash-out preserves the stack and can be retried.
+Losing a complete table stack ends the visit automatically, so the player can
+buy in again directly if the shared wallet can afford it.
+
+For development-only practice, `use_game_wallet = false` bypasses wallet transfers.
+The official wallet currently holds its balance for the running application;
+this change does not add saving across application launches or a new world-table
+interaction. The playable Hold'em entry point remains the scene above.
+
+## Hold'em NPC profiles
+
+Open `tests/holdem/holdem_debug.tscn` and press **F6** to play the Hold'em table.
+NPCs use the existing preflop tiers with a maximum raise target of **2 BB**.
+The shared postflop policy lives in `scripts/holdem/holdem_postflop.gd`.
+Settings for **Standard**, **Tight-passive**, **Tight-aggressive**,
+**Loose-passive**, and **Loose-aggressive** live in
+`scripts/holdem/holdem_npc_profiles.gd`. Every successful buy-in independently
+assigns each NPC slot one of the four player types, with **25% probability each**.
+Types are drawn with replacement: repeated types are allowed, and a game need
+not contain all four. Standard is retained only as an internal reference/default
+for policy callers and tests; live rosters never select it.
+
+The roster lasts for the complete game: from successful buy-in until cash-out or
+a settled player bust. Dealing another hand, refreshing the screen, wallet balance
+updates, or an NPC losing its stack never changes that NPC's type. Failed buy-ins
+do not roll; failed cash-outs keep the current roster. A rebuy makes fresh rolls
+and may legitimately select the same types again. Seats show neutral NPC numbers;
+types are hidden from labels, turn prompts, history, and payouts. The old fixed
+seat selectors have been removed.
+
+Roster draws use a separate RNG from both deck shuffling and bluff decisions.
+In practice mode without wallet purchases, entering the scene or changing tables
+starts a generated roster, which stays fixed across hands at that practice table.
+
+Tight-passive enters paid preflop pots with Playable or better. Only Premium
+hands attempt the 2 BB raise; Playable hands call through 2 BB total and Strong
+hands through 3 BB total. Weaker hands still check when checking is free.
+Postflop it checks one-pair hands, opens two pair for 2 BB and three of a kind or
+better for 3 BB, and only attempts an exact 3 BB raise with a full house or better.
+Against the first bet, its additional call limits are 1 BB for weaker pairs,
+2 BB for overpairs/top pair with the best kicker, 3 BB for two pair, and unlimited
+legal calls for three of a kind or better. Strong draws allow 1 BB on flop/turn.
+It shares Standard's raise-response limits, dangerous-board caution, legal-action
+handling, and absence of bluffing. Draw allowances end on the river.
+
+Tight-aggressive uses the same Playable-or-better starting range, raising Strong
+and Premium hands to 2 BB preflop. Postflop it opens weaker top pairs for 1 BB,
+overpairs/top pair with the best kicker for 2 BB, and two pair or better for 3 BB.
+Qualifying flush/open-ended draws bet 2 BB in unopened flop/turn pots; missed
+draws stop betting on the river. There are no pure bluffs or random decisions.
+Against the first bet, weaker/lower pairs call up to 1 BB, overpairs/top pair
+with the best kicker up to 3 BB, two pair up to 4 BB, and three of a kind or better
+any legal amount. Draws retain 2 BB flop and 1 BB turn calling allowances.
+
+On safe boards it can raise overpairs/top pair with the best kicker toward 2 BB
+and two pair or better toward 3 BB, increasing to the legal minimum when needed.
+Three of a kind or better can re-raise after the street's first raise; after two
+or more raises it only calls or folds. Caps, stack limits, reopening rules, and
+danger overrides apply throughout. Standard and the passive profiles keep their
+exact raise targets and never re-raise.
+
+Loose-passive enters with Weak+ or better: every suited hand plus selected
+offsuit hands. It never raises preflop. Its total preflop call limits are 2 BB
+for Weak+, 3 BB for Speculative/Playable, 4 BB for Strong, and unlimited legal
+calls for Premium. Weak offsuit hands fold when calling costs chips.
+
+Postflop it opens three of a kind or better for only 1 BB and checks all other
+hands. It never raises or re-raises, even with a full house or straight flush.
+Any qualifying private pair or better calls any legal amount on ordinary boards,
+including against raises. Shared board pairs/trips alone do not qualify.
+Drawing-only hands check, can call 2 BB on the flop or 1 BB on the turn against
+the first bet, and fold to raises. Missed draws get no river allowance. Dangerous
+boards still restrict betting and calls. It does not bluff.
+
+Loose-aggressive uses the Loose-passive starting range, raising Playable or
+better to 2 BB preflop. Postflop it opens lower/weaker top pairs for 1 BB,
+overpairs/top pair with the best kicker for 2 BB, and two pair or better for 3 BB.
+Strong draws bet 2 BB on flop/turn and retain 2 BB flop/1 BB turn call limits.
+It can raise weaker top pairs or better, meeting the legal minimum when needed,
+with the same bounded strong-hand re-raising and board caution as Tight-aggressive.
+First-bet call limits are 1 BB for lower pairs, 2 BB for weaker top pairs,
+3 BB for overpairs/top pair with the best kicker, 4 BB for two pair, and unlimited
+legal calls for three of a kind or better. Raise-response limits match Standard.
+
+Its pure bluff chance is **40% of eligible opportunities**, opening for exactly
+2 BB. Eligibility requires a missed hand without a strong draw, exactly one live
+opponent, an unopened flop or turn, an unpaired board, fewer than three board
+cards of one suit, and fewer than three board ranks in any five-rank straight
+window. The bet must be legal and leave chips behind. No river bluffs, bluff
+raises, or forced all-in bluffs are attempted. An unimproved bluff folds to a raise.
+
+`Postflop.decide(turn, style, bluff_roll)` takes an explicit random sample; its
+default sample of 1.0 suppresses pure bluffs for deterministic direct callers.
+The screen checks `can_bluff()` and draws once from that seat's separate RNG only
+for an eligible action. Rendering never rerolls, and bluff samples do not consume
+deck-shuffle randomness. Tests control samples/seeds to exercise both outcomes.
+
+Standard retains the following opening rules:
+
+| Made hand | Opening target on flop, turn, and river |
+| --- | --- |
+| Three of a kind or better, with private cards contributing | 3 BB |
+| Two pair, with each hole card pairing a different board rank | 2 BB |
+| Overpair | 1 BB |
+| Top pair, best kicker | 2 BB |
+| Top pair, weaker kicker | 1 BB |
+| Lower pair, drawing hand, or missed hand | Check |
+
+Against the first bet, strong made hands call any legal amount. Three of a kind
+or better can raise to exactly 3 BB, and top pair with the best kicker can raise
+to exactly 2 BB; an illegal exact target falls back to calling. Lower pairs call
+up to 1 BB in additional chips. Flush/open-ended straight draws can justify up to
+2 BB on the flop and 1 BB on the turn, with no drawing allowance on the river.
+
+Against raises, the NPC does not re-raise. Its additional call limits are unlimited
+for three of a kind or better, 3 BB for two pair, 2 BB for overpairs/top pair with
+the best kicker, and 1 BB for weaker top pairs. Lower pairs and drawing-only hands
+fold. Dangerous boards can suppress bets and tighten calls on later streets or
+against raises. Shared board combinations are not automatically private strength.
+The policy uses only its own hole cards and public information, with no bluffing.
+
+To run both the NPC and wallet/display suites, open
+`tests/holdem/holdem_tests.tscn` and press **F6**. Individual suites can also run:
+
+```text
+godot --headless --path . --log-file .godot/holdem-tests.log --script res://tests/holdem/test_holdem_npc.gd
+godot --headless --path . --log-file .godot/holdem-wallet-tests.log --script res://tests/holdem/test_holdem_wallet.gd
+```
+
+The suite includes complete hands at all three stakes and checks legal NPC actions
+and chip conservation. The wallet suite uses the actual Wallet and checks selected
+buy-ins, shared HUD updates, payouts/losses, repeated transactions, retries, and
+card concealment through showdown/all-in playback. Use your Godot executable's
+full path if it is not on PATH.
+
 ## Blackjack
 
 The standalone GDScript engine handles one shared-deck table round with optional

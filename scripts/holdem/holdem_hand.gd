@@ -10,6 +10,7 @@ const STARTING_STACK := 50
 
 enum Street { IDLE, PREFLOP, FLOP, TURN, RIVER, COMPLETE }
 
+var _starting_stack := STARTING_STACK
 var _street := Street.IDLE
 var _hand_number := 0
 var _deck: Array[int] = []
@@ -31,11 +32,19 @@ var _big_blind := 0
 var _cap := 0
 var _current_bet := 0
 var _minimum_raise := 0
+var _postflop_raises := 0
 var _pot := 0
 var _payouts: Dictionary = {}
 var _pot_results: Array[Dictionary] = []
 var _refunds: Dictionary = {}
 var _winning_rank := ""
+
+
+## A table visit starts each seat with its selected buy-in; subsequent hands
+## carry settled balances forward. Keep 50 as the default for standalone callers.
+func _init(starting_stack: int = STARTING_STACK) -> void:
+	assert(starting_stack > 0, "Hold'em starting stack must be positive")
+	_starting_stack = starting_stack
 
 
 ## Validate the lineup and stakes, carry stacks forward, then post blinds and deal.
@@ -63,6 +72,7 @@ func start(occupied_seats: Array[int], small_blind: int, big_blind: int, cap: in
 	_pot_results.clear()
 	_refunds.clear()
 	_acted_at.clear()
+	_postflop_raises = 0
 	_winning_rank = ""
 	_pot = 0
 	_seats.clear()
@@ -93,7 +103,7 @@ func start(occupied_seats: Array[int], small_blind: int, big_blind: int, cap: in
 
 ## Return the balance available to a seat at the start of its next hand.
 func get_seat_stack(seat_id: int) -> int:
-	return _stacks.get(seat_id, STARTING_STACK)
+	return _stacks.get(seat_id, _starting_stack)
 
 
 ## Require the player and at least one opponent to have chips to play.
@@ -152,6 +162,8 @@ func act(seat_id: int, action: String, raise_to: int = 0) -> bool:
 		"wager":
 			if not legal.can_wager or raise_to < legal.min_raise_to or raise_to > legal.max_raise_to:
 				return false
+			if _street >= Street.FLOP and _current_bet > 0:
+				_postflop_raises += 1
 			_pay(seat_id, raise_to - _seats[seat_id].bet)
 			_minimum_raise = maxi(_minimum_raise, raise_to - _current_bet)
 			_current_bet = raise_to
@@ -174,6 +186,26 @@ func get_preflop_turn(seat_id: int) -> Dictionary:
 		"cards": _seats[seat_id].cards.duplicate(),
 		"big_blind": _big_blind,
 		"bet_to_match": _call_target(),
+		"legal": legal_actions(),
+	}
+
+
+## Give only the acting NPC's private cards and public postflop betting information.
+func get_postflop_turn(seat_id: int) -> Dictionary:
+	if _street < Street.FLOP or _street > Street.RIVER or seat_id != _actor or seat_id <= PLAYER:
+		return {}
+	return {
+		"cards": _seats[seat_id].cards.duplicate(),
+		"board": _board.duplicate(),
+		"street": _street,
+		"big_blind": _big_blind,
+		"pot": _pot,
+		"stack": _seats[seat_id].stack,
+		"bet": _seats[seat_id].bet,
+		"bet_to_match": _call_target(),
+		"facing_raise": _postflop_raises > 0,
+		"raise_count": _postflop_raises,
+		"opponent_count": _live_seats().size() - 1,
 		"legal": legal_actions(),
 	}
 
@@ -298,6 +330,7 @@ func _advance_street(live: Array[int]) -> void:
 		_seats[seat_id].bet = 0
 	_current_bet = 0
 	_minimum_raise = _big_blind
+	_postflop_raises = 0
 	_acted_at.clear()
 	_pending = _betting_seats()
 	_continue_after(_button)

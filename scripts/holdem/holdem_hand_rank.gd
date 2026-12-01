@@ -1,6 +1,6 @@
 extends RefCounted
 
-## Ranks a Hold'em hand by scoring all 21 ways to choose five of the seven cards.
+## Ranks a Hold'em hand by choosing the best five of five, six, or seven cards.
 ## Each score has six base-15 slots. The hand category comes first, followed by
 ## up to five ranks used to break ties. Unused slots are zero. The highest score
 ## represents the best five-card hand, and matching scores tie.
@@ -26,23 +26,45 @@ static func suit(card: int) -> int:
 	return card / 13
 
 
-## Score every five-card combination and return the highest score.
+## Keep the showdown entry point while sharing evaluation with earlier streets.
 static func best_of_seven(cards: Array[int]) -> int:
+	return best_of(cards)
+
+
+## Score every available five-card combination (1 on flop, 6 on turn, 21 on river).
+static func best_of(cards: Array[int]) -> int:
+	var count := cards.size()
+	if count < 5 or count > 7:
+		return -1
 	var best := -1
-	# Every five-card hand leaves exactly two of the seven cards unused.
-	for first in range(6):
-		for second in range(first + 1, 7):
-			var five := cards.duplicate()
-			five.remove_at(second)
-			five.remove_at(first)
-			best = maxi(best, _score_five(five))
+	for first in range(count - 4):
+		for second in range(first + 1, count - 3):
+			for third in range(second + 1, count - 2):
+				for fourth in range(third + 1, count - 1):
+					for fifth in range(fourth + 1, count):
+						var five: Array[int] = [cards[first], cards[second], cards[third], cards[fourth], cards[fifth]]
+						best = maxi(best, _score_five(five))
 	return best
 
 
-## Look up the display name for the category stored in a hand score.
 @warning_ignore("integer_division")
+static func category(score: int) -> int:
+	return score / CATEGORY_PLACE
+
+
+## Decode the five rank slots, including zero padding, for board-aware assessment.
+@warning_ignore("integer_division")
+static func tiebreakers(score: int) -> Array[int]:
+	var values: Array[int] = []
+	for index in range(5):
+		values.push_front(score % 15)
+		score /= 15
+	return values
+
+
+## Look up the display name for the category stored in a hand score.
 static func category_name(score: int) -> String:
-	return CATEGORY_NAMES[score / CATEGORY_PLACE]
+	return CATEGORY_NAMES[category(score)]
 
 
 ## Find the strongest category for five cards, then score its ranks in tiebreak order.

@@ -5,9 +5,8 @@ extends RefCounted
 enum Tier { WEAK, WEAK_PLUS, SPECULATIVE, PLAYABLE, STRONG, PREMIUM }
 
 const Rank := preload("res://scripts/holdem/holdem_hand_rank.gd")
+const Profiles := preload("res://scripts/holdem/holdem_npc_profiles.gd")
 const RANKS := "23456789TJQKA"
-const MAX_CALL_BB := [0, 1, 1, 2, 4, -1] # Premium has no call limit.
-const RAISE_TO_BB := [0, 0, 0, 0, 2, 3]
 
 
 ## Match the listed hands first, then put all remaining suited hands in Weak+.
@@ -34,14 +33,18 @@ static func hand_tier(cards: Array[int]) -> Tier:
 
 
 ## Decide whether to continue before trying the tier's exact raise target.
-static func decide(turn: Dictionary) -> Dictionary:
+static func decide(turn: Dictionary, style: int = Profiles.Style.STANDARD) -> Dictionary:
+	var profile := Profiles.settings(style)
 	var tier := hand_tier(turn.cards)
 	var legal: Dictionary = turn.legal
 	# Use the full bet even when the engine would accept a short all-in call.
-	if legal.to_call > 0 and tier != Tier.PREMIUM:
-		if turn.bet_to_match > MAX_CALL_BB[tier] * turn.big_blind:
+	if legal.to_call > 0:
+		if tier < profile.preflop_min_tier:
 			return {"action": "fold"}
-	var target: int = RAISE_TO_BB[tier] * turn.big_blind
+		var limit_bb: int = profile.preflop_call_bb[tier]
+		if limit_bb >= 0 and turn.bet_to_match > limit_bb * turn.big_blind:
+			return {"action": "fold"}
+	var target: int = profile.preflop_raise_to_bb[tier] * turn.big_blind
 	if legal.can_wager and target >= legal.min_raise_to and target <= legal.max_raise_to and target < legal.all_in_to:
 		return {"action": "wager", "raise_to": target}
 	return {"action": "call" if legal.to_call > 0 else "check"}

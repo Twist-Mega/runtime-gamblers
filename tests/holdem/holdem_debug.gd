@@ -6,14 +6,16 @@ extends Control
 
 const Hand := preload("res://scripts/holdem/holdem_hand.gd")
 const Preflop := preload("res://scripts/holdem/holdem_preflop.gd")
+const Postflop := preload("res://scripts/holdem/holdem_postflop.gd")
+const Profiles := preload("res://scripts/holdem/holdem_npc_profiles.gd")
 const GameWallet := preload("res://scripts/wallet.gd")
 const Rank := Hand.HandRank
 const VIEW_SIZE := Vector2i(1280, 720)
 const PLAYER := Hand.PLAYER
 const TABLES := [
-	{"name": "Low stakes", "small_blind": 1, "big_blind": 2, "cap": 10},
-	{"name": "Mid stakes", "small_blind": 2, "big_blind": 4, "cap": 20},
-	{"name": "High stakes", "small_blind": 4, "big_blind": 8, "cap": 40},
+	{"name": "Low stakes", "small_blind": 1, "big_blind": 2, "cap": 10, "buy_in": 25},
+	{"name": "Mid stakes", "small_blind": 2, "big_blind": 4, "cap": 20, "buy_in": 50},
+	{"name": "High stakes", "small_blind": 4, "big_blind": 8, "cap": 40, "buy_in": 100},
 ]
 const STREETS := ["Between hands", "Preflop", "Flop", "Turn", "River", "Hand complete"]
 const RANK_TEXT := "23456789TJQKA"
@@ -33,6 +35,7 @@ const CARD_SUITS := preload("res://assets/cards/card_suits.png")
 @export_range(0.0, 1.0, 0.05) var deal_delay := 0.20
 
 var _hand := Hand.new()
+var _table_index := 0
 var _lineup: Array[int] = [PLAYER]
 var _busy := false
 var _seats: Dictionary = {}
@@ -60,16 +63,23 @@ var _check_call: Button
 var _bet: Button
 var _amount: SpinBox
 var _saved_scaling: Dictionary = {}
+var _npc_rngs: Dictionary = {}
+var _npc_styles: Dictionary = {}
+var _npc_style_rng := RandomNumberGenerator.new()
 
 
 ## Build the controls and show the initial table when Godot opens the scene.
 func _ready() -> void:
+	_npc_style_rng.randomize()
 	_configure_window()
 	_build_table()
+	_hand = Hand.new(_table_buy_in())
 	if use_game_wallet:
 		_wallet = get_tree().root.get_node("Wallet") as GameWallet
 		_wallet.money_changed.connect(_wallet_changed)
 		_wallet_changed(_wallet.money)
+	else:
+		_randomize_npc_styles() # Practice has no paid buy-in; scene entry starts its visit.
 	_refresh(_hand.get_view())
 
 
@@ -185,7 +195,7 @@ func _build_table() -> void:
 	var actions := HFlowContainer.new()
 	actions.add_theme_constant_override("h_separation", 8)
 	controls.add_child(actions)
-	_buy_in = _button(actions, "BuyIn", "Buy In (%d)" % Hand.STARTING_STACK, _sit_down)
+	_buy_in = _button(actions, "BuyIn", "Buy In", _sit_down)
 	_cash_out = _button(actions, "CashOut", "Cash Out", _leave_table)
 	_start = _button(actions, "StartHand", "Start Hand", _start_hand)
 	_fold = _button(actions, "Fold", "Fold", _player_action.bind("fold"))
@@ -217,7 +227,7 @@ func _build_seat(parent: Control, seat_id: int, occupied: bool) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 6)
 	panel.add_child(column)
-	var seat_name := "You" if seat_id == PLAYER else "NPC %d" % seat_id
+	var seat_name := _seat_name(seat_id)
 	var title := _label(column, seat_name if occupied else "Empty seat", 18)
 	var chips := _label(column, "")
 	var cards := HBoxContainer.new()
@@ -300,28 +310,43 @@ func _draw_card(slot: Dictionary, card: int, face_down: bool = false) -> void:
 	slot.suit.visible = card >= 0
 
 
-## Start a fresh practice table with the selected stakes between hands.
-func _change_table(_index: int) -> void:
+## The active table stays fixed until all player chips have been cashed out.
+func _change_table(index: int) -> void:
 	if _busy or _seated or _hand.get_view().actor >= 0:
+		_table_picker.select(_table_index)
 		return
-	_hand = Hand.new()
+	if index < 0 or index >= TABLES.size():
+		_table_picker.select(_table_index)
+		return
+	_table_index = index
+	_table_picker.select(index)
+	_hand = Hand.new(_table_buy_in())
+	_npc_styles.clear()
+	if not use_game_wallet:
+		_randomize_npc_styles()
 	_history.clear()
 	_refresh(_hand.get_view())
+
+
+func _table_buy_in() -> int:
+	return TABLES[_table_index].buy_in
 
 
 ## Update the shared balance independently of chips committed to this table.
 func _wallet_changed(balance: int) -> void:
 	_wallet_label.text = "Wallet %d" % balance
-	_buy_in.disabled = _busy or _lineup.size() < 2 or balance < Hand.STARTING_STACK
+	_buy_in.disabled = _busy or _seated or _lineup.size() < 2 or balance < _table_buy_in()
 
 
-## Debit the fixed buy-in before allowing the engine to deal a hand.
+## Debit the selected buy-in once per visit, before allowing a hand to be dealt.
 func _sit_down() -> void:
-	if not use_game_wallet or _busy or _seated or _lineup.size() < 2:
+	if not use_game_wallet or _busy or _seated or _lineup.size() < 2 or _hand.get_view().actor >= 0:
 		return
 	_busy = true
 	var transaction_id := "holdem:%d:%d:buy-in" % [get_instance_id(), _visit_number]
-	if _wallet.apply_transaction(transaction_id, -Hand.STARTING_STACK):
+	if _wallet.apply_transaction(transaction_id, -_table_buy_in()):
+		_hand = Hand.new(_table_buy_in())
+		_randomize_npc_styles()
 		_seated = true
 		_wallet_status.hide()
 	else:
@@ -341,7 +366,8 @@ func _leave_table() -> void:
 	if _wallet.apply_transaction(transaction_id, chips):
 		_seated = false
 		_visit_number += 1
-		_hand = Hand.new()
+		_hand = Hand.new(_table_buy_in())
+		_npc_styles.clear()
 		_wallet_status.text = "Cashed out %d chips." % chips
 	else:
 		_wallet_status.text = "Cash-out failed. Select Cash Out to retry."
@@ -352,7 +378,7 @@ func _leave_table() -> void:
 
 ## Deal with the selected stakes, log the blinds, and play any opening NPC turns.
 func _start_hand() -> void:
-	var table: Dictionary = TABLES[_table_picker.selected]
+	var table: Dictionary = TABLES[_table_index]
 	if _busy or (use_game_wallet and not _seated):
 		return
 	if not _hand.start(_lineup, table.small_blind, table.big_blind, table.cap):
@@ -381,19 +407,58 @@ func _player_action(action: String) -> void:
 	_refresh(_hand.get_view())
 
 
-## Apply the preflop rules, then check or call on later streets.
+## Generate each NPC slot independently, with replacement: exactly four equally
+## likely choices. Only a successful new buy-in starts a paid roster.
+func _randomize_npc_styles() -> void:
+	_npc_styles.clear()
+	_npc_rngs.clear()
+	for seat_id in range(1, Hand.SEAT_COUNT):
+		var index := _npc_style_rng.randi_range(0, Profiles.PLAYER_TYPES.size() - 1)
+		_npc_styles[seat_id] = Profiles.PLAYER_TYPES[index]
+
+
+func _seat_name(seat_id: int) -> String:
+	if seat_id == PLAYER:
+		return "You"
+	# Shared by seat titles, turn prompts, hand history, and payout descriptions.
+	# The strategy stays private to the decision code for the whole visit.
+	return "NPC %d" % seat_id
+
+
+## No real NPC falls back to Standard, even before its visit is funded.
+func get_npc_style(seat_id: int) -> int:
+	if seat_id <= PLAYER or seat_id >= Hand.SEAT_COUNT:
+		return Profiles.Style.STANDARD
+	return _npc_styles.get(seat_id, Profiles.Style.TIGHT_PASSIVE)
+
+
+## Private random streams keep bluff choices independent of deck shuffling.
+func get_npc_rng(seat_id: int) -> RandomNumberGenerator:
+	if not _npc_rngs.has(seat_id):
+		var rng := RandomNumberGenerator.new()
+		rng.randomize()
+		_npc_rngs[seat_id] = rng
+	return _npc_rngs[seat_id]
+
+
+## Apply the acting seat's profile to the policy for the current street.
 func _take_npc_turns() -> void:
 	var actor: int = _hand.get_view().actor
 	while actor > PLAYER:
 		if ai_action_delay > 0.0:
 			await get_tree().create_timer(ai_action_delay).timeout
 		var turn := _hand.get_preflop_turn(actor)
+		var style := get_npc_style(actor)
+		var decision: Dictionary
 		if turn.is_empty():
-			var action := "call" if _hand.legal_actions().to_call > 0 else "check"
-			await _play_turn(actor, action)
+			var postflop_turn := _hand.get_postflop_turn(actor)
+			var roll := 1.0
+			if Postflop.can_bluff(postflop_turn, style):
+				roll = get_npc_rng(actor).randf()
+			decision = Postflop.decide(postflop_turn, style, roll)
 		else:
-			var decision := Preflop.decide(turn)
-			await _play_turn(actor, decision.action, decision.get("raise_to", 0))
+			decision = Preflop.decide(turn, style)
+		await _play_turn(actor, decision.action, decision.get("raise_to", 0))
 		actor = _hand.get_view().actor
 
 
@@ -459,9 +524,16 @@ func _show_dealt_street(hand_number: int, street: String) -> void:
 
 ## Update the screen from a hand snapshot, allowing new board cards to stay hidden during playback.
 func _refresh(view: Dictionary, visible_board_cards: int = 5) -> void:
-	var table: Dictionary = TABLES[_table_picker.selected]
-	_stakes_label.text = "%d/%d blinds  ·  %d cap per street" % [
-		table.small_blind, table.big_blind, table.cap,
+	# A settled bust ends the game even if the shared wallet can afford a rebuy.
+	# Keep the final hand/roster visible until the next funded visit or table change.
+	if use_game_wallet and _seated and not _busy and view.street == Hand.Street.COMPLETE and _hand.get_seat_stack(PLAYER) == 0:
+		_seated = false
+		_visit_number += 1
+		_wallet_status.text = "You're out of table chips. Buy in to play again."
+		_wallet_status.show()
+	var table: Dictionary = TABLES[_table_index]
+	_stakes_label.text = "%d/%d blinds  ·  %d cap per street  ·  %d buy-in" % [
+		table.small_blind, table.big_blind, table.cap, table.buy_in,
 	]
 	var stage: String = STREETS[view.street]
 	if not view.winning_rank.is_empty():
@@ -500,6 +572,7 @@ func _refresh(view: Dictionary, visible_board_cards: int = 5) -> void:
 ## Update one seat's turn highlight, role, chips, and visible cards.
 func _refresh_seat(seat_id: int, view: Dictionary, starting_stack: int) -> void:
 	var seat: Dictionary = _seats[seat_id]
+	seat.name = _seat_name(seat_id)
 	var data: Dictionary = view.seats.get(seat_id, {})
 	var active: bool = seat_id == view.actor
 	seat.panel.add_theme_stylebox_override("panel", _active_seat if active else _normal_seat)
@@ -540,7 +613,9 @@ func _sync_actions(view: Dictionary) -> void:
 	var hand_active: bool = view.actor >= 0
 	_table_picker.disabled = _busy or hand_active or _seated
 	_buy_in.visible = use_game_wallet and not _seated
+	_buy_in.text = "Buy In (%d)" % _table_buy_in()
 	_cash_out.visible = _seated and not hand_active and not _busy
+	_cash_out.text = "Cash Out (%d)" % _hand.get_seat_stack(PLAYER)
 	if use_game_wallet:
 		_wallet_changed(_wallet.money)
 	_start.visible = not hand_active and not _busy and (not use_game_wallet or _seated)
