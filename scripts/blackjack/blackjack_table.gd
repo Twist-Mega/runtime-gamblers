@@ -25,6 +25,13 @@ func _on_body_exited(body: Node) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if player_in_range and event.is_action_pressed("interact"):
+		if not Reputation.can_play_stake(stake_amount):
+			var needed: int = Reputation.unlock_rep_for_stake(stake_amount)
+			var rank: String = Reputation.rank_name(Reputation.rank_for_stake(stake_amount))
+			DialogueBox.queue_dialogue("You need to be a %s (Rep: %d) for this table. (You have %d.)" % [
+				rank, needed, Reputation.get_reputation()])
+			get_viewport().set_input_as_handled()
+			return
 		if GameState.request_state(GameState.State.TABLE):
 			table_selected.emit(table_id, stake_amount)
 			get_viewport().set_input_as_handled()

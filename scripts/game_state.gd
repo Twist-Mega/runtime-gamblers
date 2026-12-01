@@ -23,8 +23,20 @@ func request_state(new_state: State) -> bool:
 	#won't change state if it's the same as current or the requested state isn't an allowed transition from the current state
 	if new_state == state or not ALLOWED[state].has(new_state):
 		return false
+	_apply_state(new_state)
+	return true
+
+
+## Unconditional state set (new game / return to title). Bypasses transition rules.
+func force_state(new_state: State) -> void:
+	if new_state == state:
+		get_tree().paused = (state != State.EXPLORING)
+		return
+	_apply_state(new_state)
+
+
+func _apply_state(new_state: State) -> void:
 	state = new_state
-	#paused when state is anything but exploring 
+	#paused when state is anything but exploring
 	get_tree().paused = (state != State.EXPLORING)
 	state_changed.emit(state)
-	return true

@@ -1,6 +1,14 @@
 extends Node2D
 
-@export var lines: Array[String] = ["..."]
+@export var lines: Array[String] = ["Ready to play?"]
+@export var lines_high_roller: Array[String] = [
+	"High roller, huh? Pull up a chair.",
+	"Felt's been waiting for someone with real money.",
+]
+@export var lines_house_legend: Array[String] = [
+	"House Legend… always an honor.",
+	"Your usual seat's open. Say the word.",
+]
 
 @onready var talk_zone: Area2D = find_child("TalkZone", true, false)
 
@@ -30,7 +38,16 @@ func _on_body_exited(body: Node) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not player_in_range:
 		return
-	if lines.is_empty():
+	var active := _lines_for_rank()
+	if active.is_empty():
 		return
 	if event.is_action_pressed("interact") and not DialogueBox.is_busy():
-		DialogueBox.start_dialogue(lines)
+		DialogueBox.start_dialogue(active)
+
+
+func _lines_for_rank() -> Array[String]:
+	if Reputation.has_rank(Reputation.Rank.HOUSE_LEGEND) and not lines_house_legend.is_empty():
+		return lines_house_legend
+	if Reputation.has_rank(Reputation.Rank.HIGH_ROLLER) and not lines_high_roller.is_empty():
+		return lines_high_roller
+	return lines
