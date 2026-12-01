@@ -13,6 +13,8 @@
 [ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"]
 [ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
 [ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
+[ext_resource type="Resource" uid="uid://pe1w4t3d7wx6" path="res://dialogue/test_dealer.dialogue" id="12_rv83r"]
+[ext_resource type="Resource" uid="uid://cwwaap55mnvlb" path="res://dialogue/dealer_default.dialogue" id="13_nkjox"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
@@ -279,21 +281,27 @@ lines_house_legend = Array[String](["Boss said if I see the Legend, I treat 'em 
 
 [node name="topleft_dealer" parent="Characters" unique_id=809234413 instance=ExtResource("12_28lvv")]
 position = Vector2(-88, -159)
+dialogue = ExtResource("13_nkjox")
 
 [node name="topright_dealer" parent="Characters" unique_id=1226957879 instance=ExtResource("12_28lvv")]
 position = Vector2(88, -160)
+dialogue = ExtResource("13_nkjox")
 
 [node name="midleft_dealer" parent="Characters" unique_id=795098281 instance=ExtResource("12_28lvv")]
 position = Vector2(-87, -65)
+dialogue = ExtResource("13_nkjox")
 
 [node name="midright_dealer" parent="Characters" unique_id=1763143995 instance=ExtResource("12_28lvv")]
 position = Vector2(88, -64)
+dialogue = ExtResource("13_nkjox")
 
 [node name="bottomleft_dealer" parent="Characters" unique_id=736679552 instance=ExtResource("12_28lvv")]
 position = Vector2(-86, 31)
+dialogue = ExtResource("12_rv83r")
 
 [node name="bottomright_dealer" parent="Characters" unique_id=641561517 instance=ExtResource("12_28lvv")]
 position = Vector2(88, 33)
+dialogue = ExtResource("13_nkjox")
 
 [connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
