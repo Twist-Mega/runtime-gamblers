@@ -299,6 +299,7 @@ func _refresh_item_panel() -> void:
 		_item_list.add_child(row)
 
 
+## Items shown in the Use Item picker (pre-hand only; DON also needs a prior win).
 func _usable_item_ids() -> Array[String]:
 	var ids: Array[String] = []
 	if not _can_use_items_now():
