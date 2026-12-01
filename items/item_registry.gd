@@ -2,6 +2,8 @@ class_name ItemRegistry extends RefCounted
 
 const ITEMS := {
 	"Budweiser": preload("res://items/budweiser.tres"),
+	"stake_coupon": preload("res://items/stake_coupon.tres"),
+	"double_or_nothing": preload("res://items/double_or_nothing.tres"),
 }
 
 

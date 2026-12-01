@@ -4,13 +4,15 @@
 [ext_resource type="Texture2D" uid="uid://ddt8wonfwyvyh" path="res://assets/tiles/tile_casino_room.png" id="2_8vxo5"]
 [ext_resource type="Script" uid="uid://dlekrbogomwbn" path="res://scripts/blackjack/blackjack_table_UI.gd" id="3_sr1yb"]
 [ext_resource type="SpriteFrames" uid="uid://gvhq7bichpmy" path="res://assets/characters/char_player_walk.tres" id="4_8repx"]
+[ext_resource type="PackedScene" uid="uid://i1v0or2x18m4" path="res://scenes/UI/bar_ui.tscn" id="4_rv83r"]
 [ext_resource type="Script" uid="uid://bnejhvgx0nssa" path="res://scripts/playerchar.gd" id="4_uqaac"]
-[ext_resource type="Script" uid="uid://dvswchvi0um0x" path="res://scripts/bar/bar_UI.gd" id="4_wrnkp"]
 [ext_resource type="Script" uid="uid://c5a21x33ckqyd" path="res://scripts/blackjack/blackjack_table.gd" id="4_ygfup"]
 [ext_resource type="PackedScene" uid="uid://nfnd2xup6qo0" path="res://scenes/table_blackjack.tscn" id="5_8repx"]
 [ext_resource type="PackedScene" uid="uid://bgfr1t8c4vtjr" path="res://scenes/UI/pause_menu.tscn" id="6_28lvv"]
 [ext_resource type="PackedScene" uid="uid://c1d4mvq5hj6l2" path="res://scenes/security_npc.tscn" id="6_667gv"]
-[ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"][ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
+[ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"]
+[ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
+[ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
@@ -138,34 +140,16 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 12
 text = "Play"
 
-[node name="bar_UI" type="ColorRect" parent="UI_layer" unique_id=2018191039]
-process_mode = 2
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = 5.0
-offset_right = -11.0
-offset_bottom = -5.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.2051174, 0.20511746, 0.20511737, 1)
-script = ExtResource("4_wrnkp")
-
-[node name="Label" type="Label" parent="UI_layer/bar_UI" unique_id=2013525097]
-layout_mode = 0
-offset_right = 214.0
-offset_bottom = 124.0
-scale = Vector2(0.5, 0.5)
-text = "Bar UI goes here
-
-press c to exit"
-horizontal_alignment = 1
-vertical_alignment = 1
+[node name="bar_ui" parent="UI_layer" unique_id=1916513581 instance=ExtResource("4_rv83r")]
 
 [node name="RepHUD" parent="UI_layer" unique_id=1495685443 instance=ExtResource("7_rephud")]
 
 [node name="PauseMenu" parent="UI_layer" unique_id=1495685442 instance=ExtResource("6_28lvv")]
+
+[node name="Bar" parent="." unique_id=2054879803 instance=ExtResource("13_rv83r")]
+position = Vector2(40, -200.00002)
+rotation = 1.5707964
+scale = Vector2(2.115, 2.115)
 
 [node name="BlackjackTables" parent="." unique_id=690257170 instance=ExtResource("5_8repx")]
 position = Vector2(-86, 54)

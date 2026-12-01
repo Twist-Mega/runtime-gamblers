@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://cj2gm2u1g5dax"]
+
+[node name="ShopRow" type="Control" unique_id=2016754407]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -135.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=576725822]
+layout_mode = 0
+offset_right = 248.0
+offset_bottom = 42.0
+color = Color(0.4, 0.4, 0.4, 0.49019608)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1317197092]
+layout_mode = 0
+offset_right = 246.0
+offset_bottom = 42.0
+
+[node name="TextureRect" type="TextureRect" parent="HBoxContainer" unique_id=464680640]
+custom_minimum_size = Vector2(12, 12)
+layout_mode = 2
+expand_mode = 1
+
+[node name="NameLabel" type="Label" parent="HBoxContainer" unique_id=1271741784]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PriceLabel" type="Label" parent="HBoxContainer" unique_id=1426681338]
+layout_mode = 2

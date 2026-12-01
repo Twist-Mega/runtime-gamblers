@@ -19,11 +19,11 @@ config/icon="res://icon.svg"
 
 GameState="*uid://dk0je31xujpep"
 Wallet="*uid://sslr2xyxg1a0"
-Inventory="*res://scripts/inventory.gd"
+Inventory="*uid://uuvtbh7uthyg"
 Reputation="*res://scripts/reputation.gd"
 DialogueBox="*uid://b23ffqcnaj3n8"
 SaveManager="*uid://bt2wi7nlmugtw"
-Inventory="*uid://uuvtbh7uthyg"
+PlayerBuffs="*uid://dw2kl1cw0gh23"
 
 [display]
 

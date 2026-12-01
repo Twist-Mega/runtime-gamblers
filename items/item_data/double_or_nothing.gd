@@ -1,14 +1,25 @@
-class_name DoubleOrNothing
-extends RefCounted
-
+class_name Double_or_Nothing extends ItemData
 ## After a win, offer a rematch at 2x stakes.
 ## Example: won a $10 game → pay $20 to play again, win pays $20.
 
+# Stake multiplier for the post-win rematch (can be overridden in the .tres)
+@export var stake_multiplier := 2
+
 const ID := "double_or_nothing"
+
+#TODO?
+func use() -> bool:
+	return false
+
+static func _multiplier() -> int:
+	var item = ItemRegistry.get_item(ID)
+	if item and "stake_multiplier" in item:
+		return item.stake_multiplier
+	return 2
 
 
 static func doubled_stake(won_stake: int) -> int:
-	return maxi(won_stake, 0) * 2
+	return maxi(won_stake, 0) * _multiplier()
 
 
 ## True when the player has the item and can afford the doubled buy-in.

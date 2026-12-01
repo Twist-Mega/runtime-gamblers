@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="Double_or_Nothing" format=3 uid="uid://dfaayftwinswx"]
+
+[ext_resource type="Script" uid="uid://dcq5yo1cgvpie" path="res://items/item_data/double_or_nothing.gd" id="1_1ymko"]
+
+[resource]
+script = ExtResource("1_1ymko")
+id = "double_or_nothing"
+display_name = "Double or Nothing"
+description = "#After a win, offer a rematch at 2x stakes. Example: won a $10 game → pay $20 to play again, win pays $20."
+is_consumable = true
+price = 25.0
+metadata/_custom_type_script = "uid://dcq5yo1cgvpie"

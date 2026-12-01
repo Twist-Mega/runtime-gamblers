@@ -5,6 +5,8 @@
 
 [resource]
 script = ExtResource("2_1usti")
+duration = 5.0
+walk_speed_multiplier = 0.65
 id = "Budweiser"
 display_name = "Budweiser"
 icon = ExtResource("1_jl1cq")
