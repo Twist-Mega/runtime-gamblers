@@ -361,6 +361,10 @@ func _last_hand_won() -> bool:
 	return str(result.get("outcome", "")) in ["win", "blackjack"]
 
 
+<<<<<<< HEAD
+=======
+## Coupon: any pre-hand. Double or Nothing: only after a win, if 2x buy-in is affordable.
+>>>>>>> e73ba1413456bfe731c0e72c7d3ebf1e622d98a8
 func _item_usable(item_id: String) -> bool:
 	if not Inventory.has_item(item_id):
 		return false
