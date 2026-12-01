@@ -7,6 +7,7 @@ var _blackjack_view: Control
 var _blackjack_layer: CanvasLayer
 var selected_table_id: String = ""
 var selected_stake: int = 5
+var _session_start_rep: int = 0
 
 
 func select_table(table_id: String, stake_amount: int) -> void:
@@ -54,6 +55,7 @@ func _on_play_pressed() -> void:
 	_blackjack_view.manage_window_scaling = true
 	_blackjack_view.return_summary_to_host = true
 	_blackjack_view.session_closed.connect(_on_blackjack_closed, CONNECT_DEFERRED)
+	_session_start_rep = Reputation.get_reputation()
 	_blackjack_layer = CanvasLayer.new()
 	_blackjack_layer.layer = 10
 	_blackjack_layer.add_child(_blackjack_view)
@@ -67,8 +69,11 @@ func _on_blackjack_closed(summary: Dictionary) -> void:
 	_blackjack_layer = null
 	_blackjack_view = null
 	var net := ("+" if summary.net_change > 0 else "") + str(summary.net_change)
-	$Label.text = "Game Summary (Stake: %d)\nHands: %d\nStart: %d\nEnd: %d\nNet: %s\n\nPress C to exit" % [
-		selected_stake, summary.hands_played, summary.starting_balance, summary.ending_balance, net]
+	var rep_gained: int = Reputation.get_reputation() - _session_start_rep
+	var rep_line := ("+%d" % rep_gained) if rep_gained > 0 else "0"
+	$Label.text = "Game Summary (Stake: %d)\nHands: %d\nStart: %d\nEnd: %d\nNet: %s\nRep Gain: %s\n\nPress C to exit" % [
+		selected_stake, summary.hands_played, summary.starting_balance, summary.ending_balance, net,
+		rep_line]
 	$PlayButton.text = "Play Again"
 	$PlayButton.disabled = not Wallet.can_afford(selected_stake)
 	visible = true
