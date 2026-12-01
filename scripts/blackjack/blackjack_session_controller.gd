@@ -35,6 +35,8 @@ var _history: Array[Dictionary] = []
 var _settled_rounds: Dictionary = {}
 var _pending: Dictionary = {}
 var _summary: Dictionary = {}
+## Item armed for the next hand ("stake_coupon", "double_or_nothing", or "").
+var _armed_item_id: String = ""
 
 
 ## tables maps table IDs to {max_hands?, stake_options: [{option_id, label?,
@@ -53,6 +55,11 @@ func open_blackjack(table_id: String) -> Dictionary:
 
 func select_stake(option_id: String) -> Dictionary:
 	return _execute(_select.bind(option_id))
+
+
+## Arm a blackjack item for the next hand. Clears with an empty string.
+func arm_item(item_id: String) -> Dictionary:
+	return _execute(_arm_item.bind(item_id))
 
 
 ## Starts the first hand or advances from BETWEEN_HANDS. Optional full test deck.
@@ -96,7 +103,7 @@ func get_public_state() -> Dictionary:
 			actions.assign(["select_stake", "leave_table"])
 		Phase.READY, Phase.BETWEEN_HANDS:
 			actions.assign(["leave_table"])
-			if balance >= _stake.amount and _is_unlocked(_stake):
+			if balance >= _next_hand_cost() and _is_unlocked(_stake):
 				actions.push_front("start_next_hand")
 		Phase.PLAYING:
 			actions.assign(_engine.get_public_state().legal_actions)
@@ -123,6 +130,7 @@ func get_public_state() -> Dictionary:
 		"starting_balance": _starting_balance if not _session_id.is_empty() else null,
 		"balance": balance,
 		"legal_actions": actions,
+		"armed_item_id": _armed_item_id,
 		"hand": _engine.get_public_state() if _engine != null else null,
 		"results": _history.duplicate(true),
 		"pending_transaction": _pending.duplicate(true) if not _pending.is_empty() else null,
@@ -167,9 +175,25 @@ func _open(table_id: String) -> Dictionary:
 	_settled_rounds = {}
 	_pending = {}
 	_summary = {}
+	_armed_item_id = ""
 	_phase = Phase.SELECTING_STAKE
 	var events: Array[Dictionary] = []
 	_emit(events, "session_opened", {"table_id": _table_id, "max_hands": _table.max_hands})
+	return _accept(events)
+
+
+func _arm_item(item_id: String) -> Dictionary:
+	if _phase != Phase.READY and _phase != Phase.BETWEEN_HANDS:
+		return _reject("invalid_phase", "Items can only be armed before a hand starts.")
+	var events: Array[Dictionary] = []
+	if item_id.is_empty():
+		_armed_item_id = ""
+		_emit(events, "item_armed", {"item_id": ""})
+		return _accept(events)
+	if not _item_usable(item_id):
+		return _reject("item_unavailable", "That item cannot be used right now.")
+	_armed_item_id = item_id
+	_emit(events, "item_armed", {"item_id": item_id})
 	return _accept(events)
 
 
@@ -200,29 +224,39 @@ func _start(deck_order: Array) -> Dictionary:
 	if not _is_unlocked(_stake):
 		return _reject("stake_locked", "This stake option is no longer unlocked.")
 	var events: Array[Dictionary] = []
-	if _wallet.get_balance() < _stake.amount:
+	if not _armed_item_id.is_empty() and not _item_usable(_armed_item_id):
+		_armed_item_id = ""
+		return _reject("item_unavailable", "The armed item is no longer available.")
+	var plan := _next_hand_plan()
+	var wager: int = plan.wager
+	var cost: int = plan.cost
+	if _wallet.get_balance() < cost:
 		_finish_session("insufficient_funds", events)
 		return _accept(events)
 	_attempt += 1
 	var transaction_prefix := "%s:hand:%d:attempt:%d" % [_session_id, _hands_started + 1, _attempt]
 	var debit_id := transaction_prefix + ":stake"
-	if not _wallet.apply_transaction(debit_id, -_stake.amount):
+	if not _wallet.apply_transaction(debit_id, -cost):
 		return _reject("wallet_rejected", "The wallet could not deduct the stake; no hand was started.")
-	var engine_response := _engine.begin_round(_stake.amount, deck_order)
+	var engine_response := _engine.begin_round(wager, deck_order)
 	if not engine_response.accepted:
 		var refund_id := transaction_prefix + ":refund"
-		if _wallet.apply_transaction(refund_id, _stake.amount):
+		if _wallet.apply_transaction(refund_id, cost):
 			return _reject(engine_response.error.code, engine_response.error.message)
-		_pending = {"kind": "refund", "transaction_id": refund_id, "delta": _stake.amount,
+		_pending = {"kind": "refund", "transaction_id": refund_id, "delta": cost,
 			"resume_phase": _phase, "cause": engine_response.error.duplicate(true)}
 		_phase = Phase.REFUND_PENDING
-		_wallet_event(events, debit_id, -_stake.amount)
+		_wallet_event(events, debit_id, -cost)
 		_emit(events, "wallet_transaction_pending", {"transaction": _pending})
 		return _reject("refund_pending", "Hand setup failed and its stake refund must be retried.", events)
+	var used_item := _armed_item_id
+	if not used_item.is_empty():
+		Inventory.remove_item(used_item)
+		_armed_item_id = ""
 	_hands_started += 1
 	_phase = Phase.PLAYING
-	_wallet_event(events, debit_id, -_stake.amount)
-	_emit(events, "hand_started", {"wager": _stake.amount})
+	_wallet_event(events, debit_id, -cost)
+	_emit(events, "hand_started", {"wager": wager, "buy_in_cost": cost, "used_item": used_item})
 	_append_engine_events(events, engine_response.events)
 	var result: Variant = _process_result(engine_response.result, events)
 	_complete_round_if_ready(events)
@@ -278,9 +312,10 @@ func _complete_round_if_ready(events: Array[Dictionary]) -> void:
 	_history[-1].dealer_total = final_result.dealer_total
 	if _history.size() >= _table.max_hands:
 		_finish_session("hand_limit", events)
-	elif _wallet.get_balance() < _stake.amount:
+	elif _wallet.get_balance() < _min_affordable_next_cost():
 		_finish_session("insufficient_funds", events)
 	else:
+		_armed_item_id = ""
 		_phase = Phase.BETWEEN_HANDS
 
 
@@ -305,11 +340,64 @@ func _leave() -> Dictionary:
 	if _phase != Phase.SELECTING_STAKE and _phase != Phase.READY and _phase != Phase.BETWEEN_HANDS:
 		return _reject("invalid_phase", "Leave before the first hand or between settled hands.")
 	var events: Array[Dictionary] = []
+	_armed_item_id = ""
 	var cancelled := _hands_started == 0
 	_finish_session("cancelled" if cancelled else "player_left", events)
 	if cancelled:
 		_close_session(events)
 	return _accept(events)
+
+
+func _last_result() -> Dictionary:
+	if _history.is_empty():
+		return {}
+	return _history[-1]
+
+
+func _last_hand_won() -> bool:
+	var result := _last_result()
+	if result.is_empty():
+		return false
+	return str(result.get("outcome", "")) in ["win", "blackjack"]
+
+
+func _item_usable(item_id: String) -> bool:
+	if not Inventory.has_item(item_id):
+		return false
+	match item_id:
+		"stake_coupon":
+			return _phase == Phase.READY or _phase == Phase.BETWEEN_HANDS
+		"double_or_nothing":
+			if _phase != Phase.BETWEEN_HANDS or not _last_hand_won():
+				return false
+			var cost: int = Double_or_Nothing.doubled_stake(int(_last_result().get("wager", 0)))
+			return cost > 0 and _wallet.get_balance() >= cost
+		_:
+			return false
+
+
+func _next_hand_plan() -> Dictionary:
+	var wager: int = int(_stake.get("amount", 0))
+	var cost: int = wager
+	match _armed_item_id:
+		"stake_coupon":
+			cost = Stake_Coupon.buy_in_cost(wager, true)
+		"double_or_nothing":
+			wager = Double_or_Nothing.doubled_stake(int(_last_result().get("wager", wager)))
+			cost = wager
+	return {"wager": wager, "cost": cost}
+
+
+func _next_hand_cost() -> int:
+	return int(_next_hand_plan().cost)
+
+
+## Cheapest way the player could start another hand (armed item or owned coupon).
+func _min_affordable_next_cost() -> int:
+	var full: int = int(_stake.get("amount", 0))
+	if Inventory.has_item("stake_coupon"):
+		return Stake_Coupon.buy_in_cost(full, true)
+	return full
 
 
 func _acknowledge() -> Dictionary:
