@@ -1,0 +1,16 @@
+[remap]
+
+importer="dialogue_manager"
+importer_version=18
+type="Resource"
+uid="uid://cwwaap55mnvlb"
+path="res://.godot/imported/dealer_default.dialogue-6d4ca1738f8273629a6ddfb52e580ec8.tres"
+
+[deps]
+
+source_file="res://dialogue/dealer_default.dialogue"
+dest_files=["res://.godot/imported/dealer_default.dialogue-6d4ca1738f8273629a6ddfb52e580ec8.tres"]
+
+[params]
+
+defaults=true

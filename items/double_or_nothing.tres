@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="Double_or_Nothing" format=3 uid="uid://dfaayftwinswx"]
+
+[ext_resource type="Script" uid="uid://dcq5yo1cgvpie" path="res://items/item_data/double_or_nothing.gd" id="1_1ymko"]
+[ext_resource type="Texture2D" uid="uid://2fcegs74kvgf" path="res://assets/items/item_double_or_nothing.png" id="1_bo8qb"]
+
+[resource]
+script = ExtResource("1_1ymko")
+id = "double_or_nothing"
+display_name = "Double or Nothing"
+icon = ExtResource("1_bo8qb")
+description = "After a win, offer a rematch at 2x stakes."
+is_consumable = true
+price = 25.0
+metadata/_custom_type_script = "uid://dcq5yo1cgvpie"

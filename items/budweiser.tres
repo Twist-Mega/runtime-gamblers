@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="Beer" format=3 uid="uid://b3v6q55d43t7o"]
+
+[ext_resource type="Texture2D" uid="uid://c3m3clu4sjh5j" path="res://assets/Budweiser.png" id="1_jl1cq"]
+[ext_resource type="Script" uid="uid://dh5gbshk861l4" path="res://items/item_data/beer.gd" id="2_1usti"]
+
+[resource]
+script = ExtResource("2_1usti")
+duration = 5.0
+walk_speed_multiplier = 0.65
+id = "Budweiser"
+display_name = "Budweiser"
+icon = ExtResource("1_jl1cq")
+description = "Yum!"
+is_consumable = true
+price = 8.0
+metadata/_custom_type_script = "uid://dh5gbshk861l4"
