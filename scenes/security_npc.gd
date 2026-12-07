@@ -19,9 +19,9 @@ var drink_delivered: bool = false
 ## Variables for NPC wandering around
 @export_group("Wander")
 @export var wander_enabled := false
-@export var wander_speed := 20.0
+@export var wander_speed := 22.0
 ## How far from the original position the guard can wander around
-@export var wander_radius := 32.0
+@export var wander_radius := 30.0
 
 ## Below times are in a random range of seconds (x = min, y = max)
 @export var wander_time := Vector2(0.6, 1.5)

@@ -229,6 +229,7 @@ lines_house_legend = Array[String](["House Legend on the floor… yes sir.", "Yo
 [node name="leftd_guard2" parent="Characters" unique_id=1685039934 instance=ExtResource("6_667gv")]
 position = Vector2(-48, -96)
 lines = Array[String](["Alright, Mitch, just gotta look busy...", "Hey, you there! Stop lookin' suspicious!"])
+wander_enabled = true
 
 [node name="leftd_guard3" parent="Characters" unique_id=115458663 instance=ExtResource("6_667gv")]
 position = Vector2(-64, -184)
@@ -237,10 +238,12 @@ lines = Array[String](["Phew, here all day again...", "Can't a guy see his wife 
 [node name="leftd_guard4" parent="Characters" unique_id=154986728 instance=ExtResource("6_667gv")]
 position = Vector2(-201, -184)
 dialogue = ExtResource("16_guard4")
+wander_enabled = true
 
 [node name="leftd_guard5" parent="Characters" unique_id=942376734 instance=ExtResource("6_667gv")]
 position = Vector2(-160, 32)
 lines = Array[String](["Sheesh, that guy was a lunatic.", "Had to drag him out kickin' and screamin'..."])
+wander_enabled = true
 
 [node name="leftd_guard6" parent="Characters" unique_id=824002041 instance=ExtResource("6_667gv")]
 position = Vector2(-136, -32)
@@ -284,6 +287,7 @@ lines_house_legend = Array[String](["House Legend coming through.", "Right this 
 [node name="leftd_guard14" parent="Characters" unique_id=1962911827 instance=ExtResource("6_667gv")]
 position = Vector2(144, 32)
 lines = Array[String](["I could go for a quesadilla..."])
+wander_enabled = true
 
 [node name="rightd_guard" parent="Characters" unique_id=1683577118 instance=ExtResource("6_667gv")]
 position = Vector2(31, 65)
