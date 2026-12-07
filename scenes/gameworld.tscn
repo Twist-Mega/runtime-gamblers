@@ -12,12 +12,12 @@
 [ext_resource type="PackedScene" uid="uid://c1d4mvq5hj6l2" path="res://scenes/security_npc.tscn" id="6_667gv"]
 [ext_resource type="PackedScene" uid="uid://ddb3ihyl6pg8h" path="res://scenes/UI/rep_hud.tscn" id="7_rephud"]
 [ext_resource type="PackedScene" uid="uid://bv67q73lm4rco" path="res://scenes/dealer_npc.tscn" id="12_28lvv"]
-[ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
 [ext_resource type="Resource" uid="uid://pe1w4t3d7wx6" path="res://dialogue/test_dealer.dialogue" id="12_rv83r"]
 [ext_resource type="Resource" uid="uid://cwwaap55mnvlb" path="res://dialogue/dealer_default.dialogue" id="13_nkjox"]
-[ext_resource type="Resource" path="res://dialogue/leftd_guard4_drink.dialogue" id="16_guard4"]
-[ext_resource type="Script" path="res://scripts/holdem/holdem_table.gd" id="14_holdem_table"]
-[ext_resource type="Script" path="res://scripts/holdem/holdem_table_ui.gd" id="15_holdem_ui"]
+[ext_resource type="PackedScene" uid="uid://dpsoxfbqhyqrf" path="res://OBSOLETE/OLD_bar.tscn" id="13_rv83r"]
+[ext_resource type="Script" uid="uid://cuduccpdrp02b" path="res://scripts/holdem/holdem_table.gd" id="14_holdem_table"]
+[ext_resource type="Script" uid="uid://c730r4x4xj0uj" path="res://scripts/holdem/holdem_table_ui.gd" id="15_holdem_ui"]
+[ext_resource type="Resource" uid="uid://dr3qmfltjyjsd" path="res://dialogue/leftd_guard4_drink.dialogue" id="16_guard4"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_bpavk"]
 resource_name = "Casino Sheet"
@@ -145,7 +145,7 @@ grow_vertical = 2
 theme_override_font_sizes/font_size = 12
 text = "Play"
 
-[node name="holdem_table_UI" type="Node" parent="UI_layer"]
+[node name="holdem_table_UI" type="Node" parent="UI_layer" unique_id=620863168]
 process_mode = 2
 script = ExtResource("15_holdem_ui")
 
@@ -315,9 +315,9 @@ dialogue = ExtResource("12_rv83r")
 position = Vector2(88, 33)
 dialogue = ExtResource("13_nkjox")
 
-[connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21TopRight" to="UI_layer/blackjack_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables" to="UI_layer/holdem_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21MiddleLeft" to="UI_layer/holdem_table_UI" method="select_table"]
 [connection signal="table_selected" from="BlackjackTables/21TopLeft" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="BlackjackTables/21TopRight" to="UI_layer/blackjack_table_UI" method="select_table"]
