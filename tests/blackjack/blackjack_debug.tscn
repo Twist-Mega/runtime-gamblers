@@ -16,3 +16,7 @@ ai_next_move_delay = 1.0
 
 [node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=994858357]
 stream = ExtResource("2_ei8me")
+
+[node name="CardSFX" type="AudioStreamPlayer" parent="." unique_id=1054249352]
+
+[node name="ShuffleSFX" type="AudioStreamPlayer" parent="." unique_id=1589074045]

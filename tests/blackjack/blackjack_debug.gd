@@ -17,6 +17,12 @@ const CARD_SCALE_MAIN := 4  # 96x128 for you and the dealer
 
 const DEAL_MODES = ["Shuffled", "Player blackjack", "Hit to bust", "Push (stand)", "Dealer bust (stand)"]
 const WIN_OUTCOME = ["win", "blackjack"]
+const CARD_PLACE_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/place_card_0.ogg"),]
+const SHUFFLE_SFX: AudioStream = preload("res://assets/audio/sfx/deck_shuffle.ogg")
+
+@onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
+@onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
+@onready var win_sfx: AudioStreamPlayer = $WinSFX
 
 @export_range(0, 1000000, 1) var starting_balance: int = 1000
 @export var manage_window_scaling: bool = false
@@ -61,8 +67,6 @@ var _item_panel: PanelContainer
 var _item_list: VBoxContainer
 var _item_status_label: Label
 var _item_panel_open: bool = false
-
-@onready var win_sfx: AudioStreamPlayer = $WinSFX
 
 
 func _ready() -> void:
@@ -505,6 +509,10 @@ func _play_events(events: Array) -> void:
 				for label in _total_labels.values():
 					label.text = "Dealing..."
 				_draw_cards()
+				shuffle_sfx.stream = SHUFFLE_SFX
+				shuffle_sfx.play()
+				await get_tree().create_timer(0.5).timeout
+				_draw_cards()
 			"phase_changed":
 				_set_active_seat(event.active_seat_id if event.phase in ["PLAYER_TURN", "AI_TURN", "DEALER_TURN"] else "")
 				_status_label.text = "Dealing..." if event.phase == "DEALING" else "Turn: " + str(event.active_seat_id)
@@ -512,6 +520,10 @@ func _play_events(events: Array) -> void:
 				_displayed_cards[event.seat_id].append(event.card.duplicate(true))
 				_total_labels[event.seat_id].text = "Dealing..."
 				_draw_cards()
+				card_deal_sfx.stream = CARD_PLACE_SFX[0]
+				card_deal_sfx.pitch_scale = randf_range(0.94, 1.06)
+				card_deal_sfx.volume_db = randf_range(-2.0, 0.0)
+				card_deal_sfx.play()
 				_log_line("%s receives %s." % [event.seat_id.capitalize(), _card_text(event.card)])
 			"dealer_card_revealed":
 				_displayed_cards[event.seat_id][event.card_index] = event.card.duplicate(true)

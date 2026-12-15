@@ -62,4 +62,5 @@ func _start_game() -> void:
 		return
 	## Clear leftover MENU/TABLE state from a previous session so HUDs show immediately.
 	GameState.force_state(GameState.State.EXPLORING)
+	BGM.play("casino")
 	get_tree().change_scene_to_file(game_scene_path)

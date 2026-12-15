@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://bomy13566olss"
+path="res://.godot/imported/inherit the Light Trail.ogg-5bad1841593bac7f24df841962608760.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/audio/bgm/inherit the Light Trail.ogg"
+dest_files=["res://.godot/imported/inherit the Light Trail.ogg-5bad1841593bac7f24df841962608760.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

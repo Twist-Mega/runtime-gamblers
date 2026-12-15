@@ -25,6 +25,7 @@ DialogueBox="*uid://b23ffqcnaj3n8"
 SaveManager="*uid://bt2wi7nlmugtw"
 PlayerBuffs="*uid://dw2kl1cw0gh23"
 DialogueManager="*uid://c3rodes2l3gxb"
+BGM="*uid://5v2wvgu6xfdt"
 
 [display]
 
