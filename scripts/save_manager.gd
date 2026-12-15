@@ -26,7 +26,7 @@ func save_game() -> bool:
 	var data := {
 		"version": SAVE_VERSION,
 		"meta": {"saved_at": Time.get_datetime_string_from_system(false, true)},
-		"systems": {},
+		"systems": {} #e.g. "systems" : {{"money": 1425}, {"inventory": {"budweiser": 3}, {"energy_drink": 1}}
 	}
 	for node in get_tree().get_nodes_in_group("saveable"):
 		data["systems"][node.save_key()] = node.get_save_data()
@@ -49,6 +49,8 @@ func load_game(slot: int) -> bool:
 		var key: String = node.save_key()
 		if systems.has(key):
 			node.load_save_data(systems[key])
+		else: 
+			node.reset_to_defaults()
 	return true
 
 func get_slot_info(slot: int) -> Dictionary:

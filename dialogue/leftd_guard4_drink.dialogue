@@ -1,0 +1,25 @@
+~ start
+Guard: Boss will fire me if I leave my post, could you get me a drink from the bar? I'll make it worth your time.
+- Yes
+	do request_drink()
+	Guard: Thanks! I'd love some Budweiser.
+	=> END
+- No
+	Guard: Figures.
+	=> END
+
+~ waiting
+Guard: Have you got my drink yet?
+- Give drink [if Inventory.has_item("Budweiser") /]
+	do give_drink()
+	Guard: Ah, that's the stuff. Appreciate it. Take these coupons I found laying around.
+	do award_drink_reward()
+	Gained 3 Stake Coupons and 5 rep!
+	=> END
+- No
+	Guard: Alright. Still waiting.
+	=> END
+
+~ done
+Guard: Thanks again for the drink.
+=> END

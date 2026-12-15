@@ -36,6 +36,7 @@ func _ready() -> void:
 func _on_state_changed(new_state: int) -> void:
 	visible = (new_state == GameState.State.MENU)
 	if visible:
+		_update_money(Wallet.money)
 		resume_button.grab_focus()
 	else:
 		save_load_screen.close()
@@ -77,7 +78,7 @@ func _on_save_load_closed(closed_mode: SaveLoadScreen.Mode) -> void:
 
 #QUIT
 func _on_quit_button_pressed() -> void:
-	get_tree().paused = false
+	GameState.force_state(GameState.State.EXPLORING)
 	get_tree().change_scene_to_file(TITLE_PATH)
 	
 func _overlay_open() -> bool:

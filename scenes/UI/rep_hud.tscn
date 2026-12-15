@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://ddb3ihyl6pg8h"]
+
+[ext_resource type="Texture2D" uid="uid://cfn7gs8ndlcwm" path="res://assets/ui/ui_energy_frame.png" id="1_frame"]
+[ext_resource type="Texture2D" uid="uid://cjrb1far1i6o2" path="res://assets/ui/ui_energy_fill.png" id="2_fill"]
+[ext_resource type="FontFile" uid="uid://b4rudpb08fwup" path="res://assets/fonts/Tiny5-Regular.ttf" id="3_font"]
+[ext_resource type="Script" uid="uid://b8wlhx3y1dodo" path="res://scripts/UI_scripts/rep_hud.gd" id="4_script"]
+
+[node name="RepHUD" type="Control" unique_id=1900140208]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -88.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 34.0
+grow_horizontal = 0
+script = ExtResource("4_script")
+
+[node name="Bar" type="TextureProgressBar" parent="." unique_id=1383876421]
+unique_name_in_owner = true
+texture_filter = 1
+layout_mode = 0
+offset_right = 56.0
+offset_bottom = 12.0
+scale = Vector2(1.5, 1.5)
+texture_under = ExtResource("1_frame")
+texture_progress = ExtResource("2_fill")
+texture_progress_offset = Vector2(2, 2)
+
+[node name="RepLabel" type="Label" parent="." unique_id=1467680433]
+unique_name_in_owner = true
+layout_mode = 0
+offset_right = 84.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+text = "Rep: 0/100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RankLabel" type="Label" parent="." unique_id=1467680434]
+unique_name_in_owner = true
+layout_mode = 0
+offset_top = 17.0
+offset_right = 84.0
+offset_bottom = 27.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+text = "Tourist"
+horizontal_alignment = 1
+vertical_alignment = 1
