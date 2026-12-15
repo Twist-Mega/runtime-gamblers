@@ -30,6 +30,12 @@ const FONT := preload("res://assets/fonts/Tiny5-Regular.ttf")
 const CARD_FRONT := preload("res://assets/cards/ui_card_front.png")
 const CARD_BACK := preload("res://assets/cards/ui_card_back.png")
 const CARD_SUITS := preload("res://assets/cards/card_suits.png")
+const CARD_PLACE_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/place_card_0.ogg"),]
+const SHUFFLE_SFX: AudioStream = preload("res://assets/audio/sfx/deck_shuffle.ogg")
+
+@onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
+@onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
+@onready var win_sfx: AudioStreamPlayer = $WinSFX
 
 @export var occupied_ai_seats: Array[int] = [1, 2, 3, 4, 5]
 @export var use_game_wallet := true
@@ -438,6 +444,10 @@ func _start_hand() -> void:
 	_history.clear()
 	_log("%s · Small blind %d" % [_seats[view.small_blind_seat].name, view.posted_small_blind])
 	_log("%s · Big blind %d" % [_seats[view.big_blind_seat].name, view.posted_big_blind])
+	shuffle_sfx.stream = SHUFFLE_SFX
+	shuffle_sfx.play()
+	await get_tree().create_timer(0.5).timeout
+	_hole_card_sfx(_lineup.size())
 	await _present_turn(view, 0)
 	await _take_npc_turns()
 	_busy = false
@@ -465,7 +475,10 @@ func _report_settled_hand() -> void:
 	if view.street != Hand.Street.COMPLETE or view.hand_number <= _reported_hand_number:
 		return
 	_reported_hand_number = view.hand_number
-	hand_settled.emit(_hand.get_seat_stack(PLAYER) - _hand_starting_stack)
+	var net_change := _hand.get_seat_stack(PLAYER) - _hand_starting_stack
+	if net_change > 0:
+		win_sfx.play()
+	hand_settled.emit(net_change)
 
 
 ## Generate each NPC slot independently, with replacement: exactly four equally
@@ -566,6 +579,7 @@ func _present_turn(view: Dictionary, previous_board_size: int) -> void:
 		if deal_delay > 0.0:
 			await get_tree().create_timer(deal_delay).timeout
 		_draw_card(_board[index], view.board[index])
+		_play_card_sfx()
 	if view.street == Hand.Street.COMPLETE:
 		_refresh(view)
 		for index in range(view.pot_results.size()):
@@ -582,6 +596,18 @@ func _show_dealt_street(hand_number: int, street: String) -> void:
 	_stage_label.text = "Hand %d · %s" % [hand_number, street]
 	_log(street)
 
+## Play one card placement with a little pitch and volume variation.
+func _play_card_sfx() -> void:
+	card_deal_sfx.stream = CARD_PLACE_SFX[0]
+	card_deal_sfx.pitch_scale = randf_range(0.94, 1.06)
+	card_deal_sfx.volume_db = randf_range(-2.0, 0.0)
+	card_deal_sfx.play()
+
+## Quick burst of placements for the hole cards, one per seat.
+func _hole_card_sfx(count: int) -> void:
+	for i in range(count):
+		_play_card_sfx()
+		await get_tree().create_timer(0.07).timeout
 
 ## Update the screen from a hand snapshot, allowing new board cards to stay hidden during playback.
 func _refresh(view: Dictionary, visible_board_cards: int = 5) -> void:

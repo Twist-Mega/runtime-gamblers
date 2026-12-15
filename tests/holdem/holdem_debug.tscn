@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bb6yrdi17bfus"]
 
-[ext_resource type="Script" path="res://tests/holdem/holdem_debug.gd" id="1_debug"]
+[ext_resource type="Script" uid="uid://cpn6lm4qbb2xr" path="res://tests/holdem/holdem_debug.gd" id="1_debug"]
 
-[node name="HoldemDebug" type="Control"]
+[node name="HoldemDebug" type="Control" unique_id=1874033546]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -10,4 +10,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_debug")
-debug_reveal_npc_cards = false
+
+[node name="CardSFX" type="AudioStreamPlayer" parent="." unique_id=108349251]
+max_polyphony = 4
+
+[node name="ShuffleSFX" type="AudioStreamPlayer" parent="." unique_id=1620623961]
+
+[node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=829621464]
