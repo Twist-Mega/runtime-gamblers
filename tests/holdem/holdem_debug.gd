@@ -32,10 +32,14 @@ const CARD_BACK := preload("res://assets/cards/ui_card_back.png")
 const CARD_SUITS := preload("res://assets/cards/card_suits.png")
 const CARD_PLACE_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/place_card_0.ogg"),]
 const SHUFFLE_SFX: AudioStream = preload("res://assets/audio/sfx/deck_shuffle.ogg")
+const CHIP_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/chip_place.ogg"),]
+const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.ogg")
 
 @onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
+@onready var chip_sfx: AudioStreamPlayer = $ChipSFX
+@onready var collect_sfx: AudioStreamPlayer = $CollectSFX
 
 @export var occupied_ai_seats: Array[int] = [1, 2, 3, 4, 5]
 @export var use_game_wallet := true
@@ -444,6 +448,8 @@ func _start_hand() -> void:
 	_history.clear()
 	_log("%s · Small blind %d" % [_seats[view.small_blind_seat].name, view.posted_small_blind])
 	_log("%s · Big blind %d" % [_seats[view.big_blind_seat].name, view.posted_big_blind])
+	_play_chip_sfx()
+	await get_tree().create_timer(0.2).timeout
 	shuffle_sfx.stream = SHUFFLE_SFX
 	shuffle_sfx.play()
 	await get_tree().create_timer(0.5).timeout
@@ -552,6 +558,8 @@ func _play_turn(seat_id: int, action: String, raise_to: int = 0) -> void:
 		if raise_to == legal.all_in_to:
 			caption += " all-in"
 	_log("%s · %s" % [_seats[seat_id].name, caption])
+	if action in ["call", "wager"]:
+		_play_chip_sfx()
 	await _present_turn(_hand.get_view(), before.board.size())
 
 
@@ -582,6 +590,11 @@ func _present_turn(view: Dictionary, previous_board_size: int) -> void:
 		_play_card_sfx()
 	if view.street == Hand.Street.COMPLETE:
 		_refresh(view)
+		if view.payouts.get(PLAYER, 0) + view.refunds.get(PLAYER, 0) > 0:
+			collect_sfx.stream = COLLECT_SFX
+			collect_sfx.pitch_scale = randf_range(0.96, 1.04)
+			collect_sfx.play()
+			await get_tree().create_timer(0.35).timeout
 		for index in range(view.pot_results.size()):
 			var pot: Dictionary = view.pot_results[index]
 			var title := "Main pot" if index == 0 else "Side pot %d" % index
@@ -596,6 +609,7 @@ func _show_dealt_street(hand_number: int, street: String) -> void:
 	_stage_label.text = "Hand %d · %s" % [hand_number, street]
 	_log(street)
 
+
 ## Play one card placement with a little pitch and volume variation.
 func _play_card_sfx() -> void:
 	card_deal_sfx.stream = CARD_PLACE_SFX[0]
@@ -603,11 +617,20 @@ func _play_card_sfx() -> void:
 	card_deal_sfx.volume_db = randf_range(-2.0, 0.0)
 	card_deal_sfx.play()
 
+
 ## Quick burst of placements for the hole cards, one per seat.
 func _hole_card_sfx(count: int) -> void:
 	for i in range(count):
 		_play_card_sfx()
 		await get_tree().create_timer(0.07).timeout
+
+
+## Play one chip placement with a little pitch variation.
+func _play_chip_sfx() -> void:
+	chip_sfx.stream = CHIP_SFX[0]
+	chip_sfx.pitch_scale = randf_range(0.96, 1.04)
+	chip_sfx.play()
+
 
 ## Update the screen from a hand snapshot, allowing new board cards to stay hidden during playback.
 func _refresh(view: Dictionary, visible_board_cards: int = 5) -> void:

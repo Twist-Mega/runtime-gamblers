@@ -19,10 +19,15 @@ const DEAL_MODES = ["Shuffled", "Player blackjack", "Hit to bust", "Push (stand)
 const WIN_OUTCOME = ["win", "blackjack"]
 const CARD_PLACE_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/place_card_0.ogg"),]
 const SHUFFLE_SFX: AudioStream = preload("res://assets/audio/sfx/deck_shuffle.ogg")
+const CHIP_SFX: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/chip_place.ogg"),]
+const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.ogg")
 
 @onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
+@onready var chip_sfx: AudioStreamPlayer = $ChipSFX
+@onready var collect_sfx: AudioStreamPlayer = $CollectSFX
 
 @export_range(0, 1000000, 1) var starting_balance: int = 1000
 @export var manage_window_scaling: bool = false
@@ -493,6 +498,10 @@ func _play_events(events: Array) -> void:
 				_log_line("Stake selected: %d per hand." % event.stake.amount)
 			"hand_started":
 				_progress_label.text = "Hand %d / %d | Completed: %d" % [event.hand_number, _state.max_hands, _state.hands_played]
+				chip_sfx.stream = CHIP_SFX[0]
+				chip_sfx.pitch_scale = randf_range(0.96, 1.04)
+				chip_sfx.play()
+				await get_tree().create_timer(0.2).timeout
 				if str(event.get("used_item", "")) != "":
 					_log_line("Used item: %s (buy-in %d, wager %d)." % [
 						event.used_item, event.get("buy_in_cost", event.wager), event.wager])
@@ -544,6 +553,11 @@ func _play_events(events: Array) -> void:
 			"wallet_transaction":
 				_balance_label.text = "Balance: %d" % event.balance
 				_log_line("Money %s | balance %d." % [_signed(event.delta), event.balance])
+				if event.delta > 0 and event.type == "wallet_transaction":
+					collect_sfx.stream = COLLECT_SFX
+					collect_sfx.pitch_scale = randf_range(0.96, 1.04)
+					collect_sfx.play()
+					await get_tree().create_timer(0.35).timeout
 			"hand_settled":
 				_show_hand_result(event.result)
 				_log_line(_result_label.text)

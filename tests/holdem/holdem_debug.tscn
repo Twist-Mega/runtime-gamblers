@@ -1,6 +1,11 @@
 [gd_scene format=3 uid="uid://bb6yrdi17bfus"]
 
 [ext_resource type="Script" uid="uid://cpn6lm4qbb2xr" path="res://tests/holdem/holdem_debug.gd" id="1_debug"]
+[ext_resource type="AudioStream" uid="uid://benq10cyvo7tk" path="res://assets/audio/sfx/gamewin.wav" id="2_1hy8v"]
+[ext_resource type="AudioStream" uid="uid://cywikmd0hxpsb" path="res://assets/audio/sfx/place_card_0.ogg" id="3_tea41"]
+[ext_resource type="AudioStream" uid="uid://0bv5w64qkttc" path="res://assets/audio/sfx/deck_shuffle.ogg" id="4_peq5r"]
+[ext_resource type="AudioStream" uid="uid://bff6o0p8pkog0" path="res://assets/audio/sfx/chip_place.ogg" id="5_q1hxn"]
+[ext_resource type="AudioStream" uid="uid://bqtgk2ram2dom" path="res://assets/audio/sfx/chips_collect.ogg" id="6_gfe4h"]
 
 [node name="HoldemDebug" type="Control" unique_id=1874033546]
 layout_mode = 3
@@ -11,9 +16,17 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_debug")
 
-[node name="CardSFX" type="AudioStreamPlayer" parent="." unique_id=108349251]
-max_polyphony = 4
+[node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=1942194612]
+stream = ExtResource("2_1hy8v")
 
-[node name="ShuffleSFX" type="AudioStreamPlayer" parent="." unique_id=1620623961]
+[node name="CardSFX" type="AudioStreamPlayer" parent="." unique_id=1904759868]
+stream = ExtResource("3_tea41")
 
-[node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=829621464]
+[node name="ShuffleSFX" type="AudioStreamPlayer" parent="." unique_id=1533627591]
+stream = ExtResource("4_peq5r")
+
+[node name="ChipSFX" type="AudioStreamPlayer" parent="." unique_id=676057996]
+stream = ExtResource("5_q1hxn")
+
+[node name="CollectSFX" type="AudioStreamPlayer" parent="." unique_id=2101808738]
+stream = ExtResource("6_gfe4h")
