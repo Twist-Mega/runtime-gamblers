@@ -24,7 +24,7 @@ const CHIP_SFX: Array[AudioStream] = [
 const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.ogg")
 
 @onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
-@onready var hold_sfx: AudioStreamPlayer = $HitSFX
+#@onready var hit_sfx: AudioStreamPlayer = $HitSFX
 @onready var stand_sfx: AudioStreamPlayer = $StandSFX
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
@@ -549,6 +549,9 @@ func _play_events(events: Array) -> void:
 			"action_taken":
 				if event.seat_id in Rules.AI_SEATS:
 					_ai_moves_seen[event.seat_id] = true
+				elif event.seat_id == "player":
+					if event.action == "stand":
+						stand_sfx.play()
 				_log_line("%s: %s%s." % [event.seat_id.capitalize(), event.action,
 					" (automatic)" if event.automatic else ""])
 			"seat_settled":

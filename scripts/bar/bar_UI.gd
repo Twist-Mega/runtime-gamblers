@@ -153,5 +153,6 @@ func _buy() -> void:
 		speech_label.text = "Come back when you've got the cash."
 		return
 	Inventory.add_item(selected_id, qty)                # adjust
+	UISFX.play_buy()
 	speech_label.text = "Enjoy!"
 	_refresh_money()

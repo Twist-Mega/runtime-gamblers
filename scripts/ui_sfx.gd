@@ -3,13 +3,15 @@ extends Node
 const CLICK_SFX: AudioStream = preload("res://assets/audio/sfx/ui_click.ogg")
 const HOVER_SFX: AudioStream = preload("res://assets/audio/sfx/ui_hover.ogg")
 const BACK_SFX: AudioStream = preload("res://assets/audio/sfx/ui_back.ogg")
-const SAVE_SFX: AudioStream = preload("res://assets/audio/sfx/ui_back.ogg")
+const SAVE_SFX: AudioStream = preload("res://assets/audio/sfx/save_confirm.ogg")
+const BUY_SFX: AudioStream = preload("res://assets/audio/sfx/bar_purchase.ogg")
 const MOVE_ACTIONS := ["ui_up", "ui_down", "ui_left", "ui_right"]
 
 var click_sfx := AudioStreamPlayer.new()
 var hover_sfx := AudioStreamPlayer.new()
 var back_sfx := AudioStreamPlayer.new()
 var save_sfx := AudioStreamPlayer.new()
+var buy_sfx := AudioStreamPlayer.new()
 
 func _ready() -> void:
 	#menus and tables pause the tree, so this has to keep running while paused
@@ -18,8 +20,9 @@ func _ready() -> void:
 	hover_sfx.stream = HOVER_SFX
 	back_sfx.stream = BACK_SFX
 	save_sfx.stream = SAVE_SFX
-	save_sfx.volume_db = -5.0
-	for player in [click_sfx, hover_sfx, back_sfx, save_sfx]:
+	buy_sfx.stream = BUY_SFX
+	save_sfx.volume_db = -4.0
+	for player in [click_sfx, hover_sfx, back_sfx, save_sfx, buy_sfx]:
 		add_child(player)
 	#every button added from now on gets its sounds, including ones built in code
 	get_tree().node_added.connect(_on_node_added)
@@ -58,3 +61,6 @@ func play_back() -> void:
 
 func play_save() -> void:
 	save_sfx.play()
+
+func play_buy() -> void:
+	buy_sfx.play()

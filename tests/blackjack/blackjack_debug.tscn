@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://cl7dwtel53g5s" path="res://assets/audio/sfx/card_flip.ogg" id="7_tklif"]
 [ext_resource type="AudioStream" uid="uid://bdq5sam0luxyc" path="res://assets/audio/sfx/game_lose.ogg" id="8_21eci"]
 [ext_resource type="AudioStream" uid="uid://bygpetgn8n2sw" path="res://assets/audio/sfx/game_bust.ogg" id="9_tc1dk"]
+[ext_resource type="AudioStream" uid="uid://dmsjvy1td2h0s" path="res://assets/audio/sfx/21_blackjack.ogg" id="10_515jl"]
 
 [node name="BlackjackDebug" type="Control" unique_id=1145565830]
 layout_mode = 3
@@ -46,7 +47,9 @@ stream = ExtResource("8_21eci")
 stream = ExtResource("9_tc1dk")
 
 [node name="BlackjackSFX" type="AudioStreamPlayer" parent="." unique_id=987693706]
+stream = ExtResource("10_515jl")
 
 [node name="HitSFX" type="AudioStreamPlayer" parent="." unique_id=2006076646]
 
 [node name="StandSFX" type="AudioStreamPlayer" parent="." unique_id=2133293888]
+stream = ExtResource("10_515jl")
