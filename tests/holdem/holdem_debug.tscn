@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" uid="uid://cl7dwtel53g5s" path="res://assets/audio/sfx/card_flip.ogg" id="8_peq5r"]
 [ext_resource type="AudioStream" uid="uid://cahlhxe337e6l" path="res://assets/audio/sfx/game_win.ogg" id="8_q1hxn"]
 [ext_resource type="AudioStream" uid="uid://ctbnt83pl2k58" path="res://assets/audio/sfx/game_lose.ogg" id="9_gfe4h"]
+[ext_resource type="AudioStream" uid="uid://cjosdwdy82stc" path="res://assets/audio/sfx/fold_player.ogg" id="10_js3if"]
+[ext_resource type="AudioStream" uid="uid://dnqwev7etvah0" path="res://assets/audio/sfx/fold_npc.ogg" id="11_lark4"]
 
 [node name="HoldemDebug" type="Control" unique_id=1874033546]
 layout_mode = 3
@@ -42,3 +44,9 @@ stream = ExtResource("8_q1hxn")
 
 [node name="LoseSFX" type="AudioStreamPlayer" parent="." unique_id=509577271]
 stream = ExtResource("9_gfe4h")
+
+[node name="FoldPlayerSFX" type="AudioStreamPlayer" parent="." unique_id=210818466]
+stream = ExtResource("10_js3if")
+
+[node name="FoldNPCSFX" type="AudioStreamPlayer" parent="." unique_id=288069478]
+stream = ExtResource("11_lark4")

@@ -43,6 +43,8 @@ const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.o
 @onready var flip_sfx: AudioStreamPlayer = $FlipSFX
 @onready var collect_sfx: AudioStreamPlayer = $CollectSFX
 @onready var all_in_sfx: AudioStreamPlayer = $AllInSFX
+@onready var fold_player_sfx: AudioStreamPlayer = $FoldPlayerSFX
+@onready var fold_npc_sfx: AudioStreamPlayer = $FoldNPCSFX
 
 @export var occupied_ai_seats: Array[int] = [1, 2, 3, 4, 5]
 @export var use_game_wallet := true
@@ -564,6 +566,14 @@ func _play_turn(seat_id: int, action: String, raise_to: int = 0) -> void:
 		if raise_to == legal.all_in_to:
 			caption += " all-in"
 			all_in_sfx.play()
+	elif action == "fold":
+		if seat_id == PLAYER:
+			fold_player_sfx.pitch_scale = randf_range(0.94, 1.0)
+			fold_player_sfx.play()
+		else:
+			fold_npc_sfx.volume_db = -6.0
+			fold_npc_sfx.pitch_scale = randf_range(0.88, 0.96)
+			fold_npc_sfx.play()
 	_log("%s · %s" % [_seats[seat_id].name, caption])
 	if action in ["call", "wager"]:
 		_play_chip_sfx()
