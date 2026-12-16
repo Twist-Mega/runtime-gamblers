@@ -1,6 +1,10 @@
 extends CanvasLayer
 
 const CHAR_READ_RATE = 0.0275
+const BLIP_SFX: AudioStream = preload("res://assets/audio/sfx/talk_blip.ogg")
+const BLIP_EVERY := 2
+const BLIP_SKIP := [" ", ".", ",", "!", "?", "-", "\n"]
+const BLIP_PITCHES := {"Dealer": 1.0, "Guard": 0.7}
 
 #Text and Advance labels accessed as unique names
 @onready var dialogue_container = $BottomStack/DialogueContainer
@@ -14,6 +18,9 @@ var dialogue_resource: DialogueResource
 var current_line
 var in_dialogue := false
 var _extra_game_states: Array = []
+var _blip := AudioStreamPlayer.new()
+var _blip_pitch := 1.0
+var _last_visible := 0
 
 enum State {
 	READY,
@@ -29,6 +36,10 @@ var tween
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	print("Starting state: State.READY")
+	_blip.stream = BLIP_SFX
+	_blip.max_polyphony = 3
+	_blip.volume_db = -3.0
+	add_child(_blip)
 	hide_dialogue()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -38,6 +49,7 @@ func _process(_delta: float) -> void:
 			if !dialogue_queue.is_empty():
 				display_dialogue()
 		State.READING:
+			_update_blips()
 			if advance_pressed():
 				tween.kill()
 				finish_reading()
@@ -92,6 +104,8 @@ func display_dialogue():
 	var next_dialogue = dialogue_queue.pop_front()
 	text.text = next_dialogue
 	text.visible_ratio = 0.0
+	_last_visible = 0
+	_blip_pitch = _speaker_pitch()
 	advance_symbol.modulate.a = 0.0
 	change_state(State.READING)
 	show_dialogue()
@@ -154,6 +168,24 @@ func _end_dialogue() -> void:
 	_extra_game_states.clear()
 	change_state(State.READY)
 	hide_dialogue()
+
+#picks the pitch for whoever is speaking
+func _speaker_pitch() -> float:
+	if in_dialogue and current_line != null:
+		return BLIP_PITCHES.get(current_line.character, 1.0)
+	return 1.0
+
+#plays a blip every given number characters as the text types out
+func _update_blips() -> void:
+	var shown: int = text.visible_characters
+	if shown <= _last_visible:
+		return
+	var step_passed: bool = floori(shown / float(BLIP_EVERY)) > floori(_last_visible / float(BLIP_EVERY))
+	var latest: String = text.text.substr(shown - 1, 1)
+	_last_visible = shown
+	if step_passed and not latest in BLIP_SKIP:
+		_blip.pitch_scale = _blip_pitch * randf_range(0.92, 1.08)
+		_blip.play()
 
 # ----Choices
 
