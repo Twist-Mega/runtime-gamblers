@@ -1,13 +1,14 @@
 [gd_scene format=3 uid="uid://bb6yrdi17bfus"]
 
 [ext_resource type="Script" uid="uid://cpn6lm4qbb2xr" path="res://tests/holdem/holdem_debug.gd" id="1_debug"]
-[ext_resource type="AudioStream" uid="uid://benq10cyvo7tk" path="res://assets/audio/sfx/gamewin.wav" id="2_1hy8v"]
 [ext_resource type="AudioStream" uid="uid://cywikmd0hxpsb" path="res://assets/audio/sfx/place_card_0.ogg" id="3_tea41"]
 [ext_resource type="AudioStream" uid="uid://0bv5w64qkttc" path="res://assets/audio/sfx/deck_shuffle.ogg" id="4_peq5r"]
 [ext_resource type="AudioStream" uid="uid://bff6o0p8pkog0" path="res://assets/audio/sfx/chip_place.ogg" id="5_q1hxn"]
 [ext_resource type="AudioStream" uid="uid://bqtgk2ram2dom" path="res://assets/audio/sfx/chips_collect.ogg" id="6_gfe4h"]
 [ext_resource type="AudioStream" uid="uid://cgdb8vg64wci0" path="res://assets/audio/sfx/all_in_push_chips.ogg" id="7_tea41"]
 [ext_resource type="AudioStream" uid="uid://cl7dwtel53g5s" path="res://assets/audio/sfx/card_flip.ogg" id="8_peq5r"]
+[ext_resource type="AudioStream" uid="uid://bjey5okv31tey" path="res://assets/audio/sfx/game_win.ogg" id="8_q1hxn"]
+[ext_resource type="AudioStream" uid="uid://bdq5sam0luxyc" path="res://assets/audio/sfx/game_lose.ogg" id="9_gfe4h"]
 
 [node name="HoldemDebug" type="Control" unique_id=1874033546]
 layout_mode = 3
@@ -17,9 +18,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_debug")
-
-[node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=1942194612]
-stream = ExtResource("2_1hy8v")
 
 [node name="CardSFX" type="AudioStreamPlayer" parent="." unique_id=1904759868]
 stream = ExtResource("3_tea41")
@@ -38,3 +36,9 @@ stream = ExtResource("7_tea41")
 
 [node name="FlipSFX" type="AudioStreamPlayer" parent="." unique_id=2017327985]
 stream = ExtResource("8_peq5r")
+
+[node name="WinSFX" type="AudioStreamPlayer" parent="." unique_id=1497590567]
+stream = ExtResource("8_q1hxn")
+
+[node name="LoseSFX" type="AudioStreamPlayer" parent="." unique_id=509577271]
+stream = ExtResource("9_gfe4h")

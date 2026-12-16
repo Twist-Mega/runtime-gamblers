@@ -38,6 +38,7 @@ const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.o
 @onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
+@onready var lose_sfx: AudioStreamPlayer = $LoseSFX
 @onready var chip_sfx: AudioStreamPlayer = $ChipSFX
 @onready var flip_sfx: AudioStreamPlayer = $FlipSFX
 @onready var collect_sfx: AudioStreamPlayer = $CollectSFX
@@ -486,6 +487,8 @@ func _report_settled_hand() -> void:
 	var net_change := _hand.get_seat_stack(PLAYER) - _hand_starting_stack
 	if net_change > 0:
 		win_sfx.play()
+	else:
+		lose_sfx.play()
 	hand_settled.emit(net_change)
 
 

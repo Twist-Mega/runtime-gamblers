@@ -24,8 +24,13 @@ const CHIP_SFX: Array[AudioStream] = [
 const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.ogg")
 
 @onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
+@onready var hold_sfx: AudioStreamPlayer = $HitSFX
+@onready var stand_sfx: AudioStreamPlayer = $StandSFX
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
+@onready var blackjack_sfx: AudioStreamPlayer = $BlackjackSFX
+@onready var lose_sfx: AudioStreamPlayer = $LoseSFX
+@onready var bust_sfx: AudioStreamPlayer = $BustSFX
 @onready var chip_sfx: AudioStreamPlayer = $ChipSFX
 @onready var collect_sfx: AudioStreamPlayer = $CollectSFX
 @onready var flip_sfx: AudioStreamPlayer = $FlipSFX
@@ -564,8 +569,15 @@ func _play_events(events: Array) -> void:
 				_show_hand_result(event.result)
 				_log_line(_result_label.text)
 				_apply_reputation(event.result)
-				if event.result.outcome in WIN_OUTCOME:
+				if event.result.reason == "player_blackjack":
+					blackjack_sfx.play()
+				elif event.result.outcome in WIN_OUTCOME:
 					win_sfx.play()
+				elif event.result.outcome == "loss":
+						if event.result.reason == "player_bust":
+							bust_sfx.play()
+						else:
+							lose_sfx.play()
 			"wallet_transaction_pending":
 				_log_line("Wallet return pending. Retry Return is available after playback.")
 			"session_finished":
