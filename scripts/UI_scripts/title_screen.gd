@@ -11,6 +11,8 @@ extends Control
 
 
 func _ready() -> void:
+	BGM.play("title")
+	
 	load_game_button.disabled = not SaveManager.any_save_exists()
 
 	new_game_button.pressed.connect(_on_new_game_pressed)

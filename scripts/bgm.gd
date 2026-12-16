@@ -2,6 +2,7 @@
 extends Node
 
 const TRACKS := {
+	"title": preload("res://assets/audio/bgm/The City Without Dawn.ogg"),
 	"casino": preload("res://assets/audio/bgm/inherit the Light Trail.ogg"),
 }
 const NORMAL_LEVEL := -10.0
@@ -28,6 +29,8 @@ func play(track_name: String) -> void:
 		push_warning("Unknown music track: %s" % track_name)
 		return
 	_current = track_name
+	if _tween:
+		_tween.kill()
 	_player.stream = TRACKS[track_name]
 	_player.volume_db = NORMAL_LEVEL
 	_player.play()
