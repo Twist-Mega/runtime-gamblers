@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 const CHAR_READ_RATE = 0.0275
+const ARROW_SHEET: Texture2D = preload("res://assets/ui/ui_dialogue_arrow.png")
+const ARROW_FRAME_SIZE := Vector2(8, 8)
+const ARROW_FRAME_TIME := 0.4
 
 #Text and Advance labels accessed as unique names
 @onready var dialogue_container = $BottomStack/DialogueContainer
@@ -14,6 +17,7 @@ var dialogue_resource: DialogueResource
 var current_line
 var in_dialogue := false
 var _extra_game_states: Array = []
+var _arrow_frames: Array[AtlasTexture] = []
 
 enum State {
 	READY,
@@ -29,6 +33,7 @@ var tween
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	print("Starting state: State.READY")
+	_start_arrow_bob()
 	hide_dialogue()
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
@@ -154,6 +159,17 @@ func _end_dialogue() -> void:
 	_extra_game_states.clear()
 	change_state(State.READY)
 	hide_dialogue()
+
+func _start_arrow_bob() -> void:
+	for q in 2:
+		var frame := AtlasTexture.new()
+		frame.atlas = ARROW_SHEET
+		frame.region = Rect2(Vector2(ARROW_FRAME_SIZE.x * q, 0), ARROW_FRAME_SIZE)
+		_arrow_frames.append(frame)
+	advance_symbol.texture = _arrow_frames[0]
+	var bob := create_tween().set_loops()
+	bob.tween_callback(func(): advance_symbol.texture = _arrow_frames[1]).set_delay(ARROW_FRAME_TIME)
+	bob.tween_callback(func(): advance_symbol.texture = _arrow_frames[0]).set_delay(ARROW_FRAME_TIME)
 
 # ----Choices
 
