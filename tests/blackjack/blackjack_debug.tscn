@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://0bv5w64qkttc" path="res://assets/audio/sfx/deck_shuffle.ogg" id="4_tklif"]
 [ext_resource type="AudioStream" uid="uid://bff6o0p8pkog0" path="res://assets/audio/sfx/chip_place.ogg" id="5_21eci"]
 [ext_resource type="AudioStream" uid="uid://bqtgk2ram2dom" path="res://assets/audio/sfx/chips_collect.ogg" id="6_tc1dk"]
+[ext_resource type="AudioStream" uid="uid://cl7dwtel53g5s" path="res://assets/audio/sfx/card_flip.ogg" id="7_tklif"]
 
 [node name="BlackjackDebug" type="Control" unique_id=1145565830]
 layout_mode = 3
@@ -32,3 +33,6 @@ stream = ExtResource("5_21eci")
 
 [node name="CollectSFX" type="AudioStreamPlayer" parent="." unique_id=760501646]
 stream = ExtResource("6_tc1dk")
+
+[node name="FlipSFX" type="AudioStreamPlayer" parent="." unique_id=1164273262]
+stream = ExtResource("7_tklif")

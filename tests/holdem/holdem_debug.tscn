@@ -6,6 +6,8 @@
 [ext_resource type="AudioStream" uid="uid://0bv5w64qkttc" path="res://assets/audio/sfx/deck_shuffle.ogg" id="4_peq5r"]
 [ext_resource type="AudioStream" uid="uid://bff6o0p8pkog0" path="res://assets/audio/sfx/chip_place.ogg" id="5_q1hxn"]
 [ext_resource type="AudioStream" uid="uid://bqtgk2ram2dom" path="res://assets/audio/sfx/chips_collect.ogg" id="6_gfe4h"]
+[ext_resource type="AudioStream" uid="uid://cgdb8vg64wci0" path="res://assets/audio/sfx/all_in_push_chips.ogg" id="7_tea41"]
+[ext_resource type="AudioStream" uid="uid://cl7dwtel53g5s" path="res://assets/audio/sfx/card_flip.ogg" id="8_peq5r"]
 
 [node name="HoldemDebug" type="Control" unique_id=1874033546]
 layout_mode = 3
@@ -30,3 +32,9 @@ stream = ExtResource("5_q1hxn")
 
 [node name="CollectSFX" type="AudioStreamPlayer" parent="." unique_id=2101808738]
 stream = ExtResource("6_gfe4h")
+
+[node name="AllInSFX" type="AudioStreamPlayer" parent="." unique_id=891289194]
+stream = ExtResource("7_tea41")
+
+[node name="FlipSFX" type="AudioStreamPlayer" parent="." unique_id=2017327985]
+stream = ExtResource("8_peq5r")

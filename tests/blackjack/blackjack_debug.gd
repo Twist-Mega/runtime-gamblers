@@ -28,6 +28,7 @@ const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.o
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
 @onready var chip_sfx: AudioStreamPlayer = $ChipSFX
 @onready var collect_sfx: AudioStreamPlayer = $CollectSFX
+@onready var flip_sfx: AudioStreamPlayer = $FlipSFX
 
 @export_range(0, 1000000, 1) var starting_balance: int = 1000
 @export var manage_window_scaling: bool = false
@@ -538,6 +539,7 @@ func _play_events(events: Array) -> void:
 				_displayed_cards[event.seat_id][event.card_index] = event.card.duplicate(true)
 				_total_labels[event.seat_id].text = "Revealed; resolving..."
 				_draw_cards()
+				flip_sfx.play()
 				_log_line("Dealer reveals %s." % _card_text(event.card))
 			"action_taken":
 				if event.seat_id in Rules.AI_SEATS:

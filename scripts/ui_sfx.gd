@@ -1,0 +1,53 @@
+extends Node
+
+const CLICK_SFX: AudioStream = preload("res://assets/audio/sfx/ui_click.ogg")
+const HOVER_SFX: AudioStream = preload("res://assets/audio/sfx/ui_hover.ogg")
+const BACK_SFX: AudioStream = preload("res://assets/audio/sfx/ui_back.ogg")
+const MOVE_ACTIONS := ["ui_up", "ui_down", "ui_left", "ui_right"]
+
+var click_sfx := AudioStreamPlayer.new()
+var hover_sfx := AudioStreamPlayer.new()
+var back_sfx := AudioStreamPlayer.new()
+
+func _ready() -> void:
+	#menus and tables pause the tree, so this has to keep running while paused
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	click_sfx.stream = CLICK_SFX
+	hover_sfx.stream = HOVER_SFX
+	back_sfx.stream = BACK_SFX
+	for player in [click_sfx, hover_sfx, back_sfx]:
+		add_child(player)
+	#every button added from now on gets its sounds, including ones built in code
+	get_tree().node_added.connect(_on_node_added)
+
+func _on_node_added(node: Node) -> void:
+	if node is Button:
+		node.pressed.connect(play_click)
+		node.focus_entered.connect(_on_button_focused)
+
+#only plays when the player moved the focus with the arrows, not when a menu grabs focus by itself as it opens
+func _on_button_focused() -> void:
+	for action in MOVE_ACTIONS:
+		if Input.is_action_just_pressed(action):
+			play_hover()
+			return
+
+func _input(event: InputEvent) -> void:
+	var state := GameState.state
+	if event.is_action_pressed("cancel") and state != GameState.State.EXPLORING and state != GameState.State.TABLE:
+		play_back()
+
+func play_click() -> void:
+	if GameState.state == GameState.State.TABLE:
+		return
+	click_sfx.pitch_scale = randf_range(0.96, 1.04)
+	click_sfx.play()
+
+func play_hover() -> void:
+	if GameState.state == GameState.State.TABLE:
+		return
+	hover_sfx.pitch_scale = randf_range(0.96, 1.04)
+	hover_sfx.play()
+
+func play_back() -> void:
+	back_sfx.play()

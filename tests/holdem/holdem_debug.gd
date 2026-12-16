@@ -39,7 +39,9 @@ const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.o
 @onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
 @onready var win_sfx: AudioStreamPlayer = $WinSFX
 @onready var chip_sfx: AudioStreamPlayer = $ChipSFX
+@onready var flip_sfx: AudioStreamPlayer = $FlipSFX
 @onready var collect_sfx: AudioStreamPlayer = $CollectSFX
+@onready var all_in_sfx: AudioStreamPlayer = $AllInSFX
 
 @export var occupied_ai_seats: Array[int] = [1, 2, 3, 4, 5]
 @export var use_game_wallet := true
@@ -553,10 +555,12 @@ func _play_turn(seat_id: int, action: String, raise_to: int = 0) -> void:
 		caption = "Call %d" % legal.to_call
 		if legal.all_in_call:
 			caption += " all-in"
+			all_in_sfx.play()
 	elif action == "wager":
 		caption = ("Bet %d" if legal.opening_bet else "Raise to %d") % raise_to
 		if raise_to == legal.all_in_to:
 			caption += " all-in"
+			all_in_sfx.play()
 	_log("%s · %s" % [_seats[seat_id].name, caption])
 	if action in ["call", "wager"]:
 		_play_chip_sfx()
@@ -590,6 +594,9 @@ func _present_turn(view: Dictionary, previous_board_size: int) -> void:
 		_play_card_sfx()
 	if view.street == Hand.Street.COMPLETE:
 		_refresh(view)
+		if not view.winning_rank.is_empty():
+			flip_sfx.play()
+			await get_tree().create_timer(0.35).timeout
 		if view.payouts.get(PLAYER, 0) + view.refunds.get(PLAYER, 0) > 0:
 			collect_sfx.stream = COLLECT_SFX
 			collect_sfx.pitch_scale = randf_range(0.96, 1.04)

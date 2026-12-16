@@ -37,6 +37,7 @@ func _on_state_changed(new_state: int) -> void:
 	
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and GameState.state == GameState.State.TABLE and event.is_action_pressed("cancel"):
+		UISFX.play_back()
 		GameState.request_state(GameState.State.EXPLORING)
 		get_viewport().set_input_as_handled()
 
