@@ -217,6 +217,8 @@ position = Vector2(8, 6)
 scale = Vector2(2, 1)
 shape = SubResource("RectangleShape2D_a6ker")
 
+[node name="StepSFX" type="AudioStreamPlayer" parent="Characters/Main_Char" unique_id=133913817]
+
 [node name="NPCS" type="Node2D" parent="Characters" unique_id=216817904]
 position = Vector2(33, 27)
 

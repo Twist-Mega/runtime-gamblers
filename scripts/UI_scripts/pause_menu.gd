@@ -65,6 +65,7 @@ func _on_load_pressed() -> void:
 func _on_slot_chosen(slot: int, chosen_mode: SaveLoadScreen.Mode) -> void:
 	if chosen_mode == SaveLoadScreen.Mode.SAVE:
 		SaveManager.save_to_slot(slot)
+		UISFX.play_save()
 		save_button.grab_focus()
 	elif SaveManager.load_game(slot):
 		GameState.request_state(GameState.State.EXPLORING)
