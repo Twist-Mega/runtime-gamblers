@@ -273,3 +273,7 @@ The three suites above do not cover the complete gameworld interaction. Also
 manually check each right table -> X -> Play -> hand -> green summary -> Play Again/C.
 Confirm bottom/middle/top use 5/10/20, the stake carries over on Play Again, and
 the official balance agrees with the summary and pause menu.
+
+## BGM Credit
+inherit the Light Trail - watson (MusMus) [Casino theme]
+The City Without Dawn - watson (MusMus) [Menu theme]
