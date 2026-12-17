@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://7jc3f47csj0e"]
+
+[node name="Room_Dim" type="CanvasModulate" unique_id=787043007]
+color = Color(0.76737565, 0.735357, 0.82665706, 1)

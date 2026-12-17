@@ -1,0 +1,11 @@
+[gd_scene format=3 uid="uid://b01afeet1xcxc"]
+
+[ext_resource type="Texture2D" uid="uid://udnwlf8l2lky" path="res://art_source/ui/light_spot.png" id="1_4obv7"]
+
+[node name="TableSpotlight" type="Node2D" unique_id=1282751300]
+
+[node name="PointLight2D" type="PointLight2D" parent="." unique_id=310834627]
+scale = Vector2(0.8, 0.8)
+color = Color(0.98303133, 0.84771305, 0.7172196, 1)
+energy = 0.7
+texture = ExtResource("1_4obv7")
