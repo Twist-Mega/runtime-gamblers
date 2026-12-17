@@ -16,6 +16,24 @@ const CARD_SCALE_AI := 2    # 48x64 on screen
 const CARD_SCALE_MAIN := 4  # 96x128 for you and the dealer
 
 const DEAL_MODES = ["Shuffled", "Player blackjack", "Hit to bust", "Push (stand)", "Dealer bust (stand)"]
+const WIN_OUTCOME = ["win", "blackjack"]
+const CARD_PLACE_SFX: Array[AudioStream] = [preload("res://assets/audio/sfx/place_card_0.ogg"),]
+const SHUFFLE_SFX: AudioStream = preload("res://assets/audio/sfx/deck_shuffle.ogg")
+const CHIP_SFX: Array[AudioStream] = [
+	preload("res://assets/audio/sfx/chip_place.ogg"),]
+const COLLECT_SFX: AudioStream = preload("res://assets/audio/sfx/chips_collect.ogg")
+
+@onready var card_deal_sfx: AudioStreamPlayer = $CardSFX
+#@onready var hit_sfx: AudioStreamPlayer = $HitSFX
+@onready var stand_sfx: AudioStreamPlayer = $StandSFX
+@onready var shuffle_sfx: AudioStreamPlayer = $ShuffleSFX
+@onready var win_sfx: AudioStreamPlayer = $WinSFX
+@onready var blackjack_sfx: AudioStreamPlayer = $BlackjackSFX
+@onready var lose_sfx: AudioStreamPlayer = $LoseSFX
+@onready var bust_sfx: AudioStreamPlayer = $BustSFX
+@onready var chip_sfx: AudioStreamPlayer = $ChipSFX
+@onready var collect_sfx: AudioStreamPlayer = $CollectSFX
+@onready var flip_sfx: AudioStreamPlayer = $FlipSFX
 
 @export_range(0, 1000000, 1) var starting_balance: int = 1000
 @export var manage_window_scaling: bool = false
@@ -486,6 +504,10 @@ func _play_events(events: Array) -> void:
 				_log_line("Stake selected: %d per hand." % event.stake.amount)
 			"hand_started":
 				_progress_label.text = "Hand %d / %d | Completed: %d" % [event.hand_number, _state.max_hands, _state.hands_played]
+				chip_sfx.stream = CHIP_SFX[0]
+				chip_sfx.pitch_scale = randf_range(0.96, 1.04)
+				chip_sfx.play()
+				await get_tree().create_timer(0.2).timeout
 				if str(event.get("used_item", "")) != "":
 					_log_line("Used item: %s (buy-in %d, wager %d)." % [
 						event.used_item, event.get("buy_in_cost", event.wager), event.wager])
@@ -502,6 +524,10 @@ func _play_events(events: Array) -> void:
 				for label in _total_labels.values():
 					label.text = "Dealing..."
 				_draw_cards()
+				shuffle_sfx.stream = SHUFFLE_SFX
+				shuffle_sfx.play()
+				await get_tree().create_timer(0.5).timeout
+				_draw_cards()
 			"phase_changed":
 				_set_active_seat(event.active_seat_id if event.phase in ["PLAYER_TURN", "AI_TURN", "DEALER_TURN"] else "")
 				_status_label.text = "Dealing..." if event.phase == "DEALING" else "Turn: " + str(event.active_seat_id)
@@ -509,15 +535,23 @@ func _play_events(events: Array) -> void:
 				_displayed_cards[event.seat_id].append(event.card.duplicate(true))
 				_total_labels[event.seat_id].text = "Dealing..."
 				_draw_cards()
+				card_deal_sfx.stream = CARD_PLACE_SFX[0]
+				card_deal_sfx.pitch_scale = randf_range(0.94, 1.06)
+				card_deal_sfx.volume_db = randf_range(-2.0, 0.0)
+				card_deal_sfx.play()
 				_log_line("%s receives %s." % [event.seat_id.capitalize(), _card_text(event.card)])
 			"dealer_card_revealed":
 				_displayed_cards[event.seat_id][event.card_index] = event.card.duplicate(true)
 				_total_labels[event.seat_id].text = "Revealed; resolving..."
 				_draw_cards()
+				flip_sfx.play()
 				_log_line("Dealer reveals %s." % _card_text(event.card))
 			"action_taken":
 				if event.seat_id in Rules.AI_SEATS:
 					_ai_moves_seen[event.seat_id] = true
+				elif event.seat_id == "player":
+					if event.action == "stand":
+						stand_sfx.play()
 				_log_line("%s: %s%s." % [event.seat_id.capitalize(), event.action,
 					" (automatic)" if event.automatic else ""])
 			"seat_settled":
@@ -529,10 +563,24 @@ func _play_events(events: Array) -> void:
 			"wallet_transaction":
 				_balance_label.text = "Balance: %d" % event.balance
 				_log_line("Money %s | balance %d." % [_signed(event.delta), event.balance])
+				if event.delta > 0 and event.type == "wallet_transaction":
+					collect_sfx.stream = COLLECT_SFX
+					collect_sfx.pitch_scale = randf_range(0.96, 1.04)
+					collect_sfx.play()
+					await get_tree().create_timer(0.35).timeout
 			"hand_settled":
 				_show_hand_result(event.result)
 				_log_line(_result_label.text)
 				_apply_reputation(event.result)
+				if event.result.reason == "player_blackjack":
+					blackjack_sfx.play()
+				elif event.result.outcome in WIN_OUTCOME:
+					win_sfx.play()
+				elif event.result.outcome == "loss":
+						if event.result.reason == "player_bust":
+							bust_sfx.play()
+						else:
+							lose_sfx.play()
 			"wallet_transaction_pending":
 				_log_line("Wallet return pending. Retry Return is available after playback.")
 			"session_finished":

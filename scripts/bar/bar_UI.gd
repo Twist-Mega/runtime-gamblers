@@ -70,6 +70,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 func _on_confirm() -> void:
+	UISFX.play_click()
 	match phase:
 		Phase.LIST:
 			if selected_id != "":
@@ -78,6 +79,7 @@ func _on_confirm() -> void:
 			_buy()
 
 func _on_cancel() -> void:
+	UISFX.play_back()
 	match phase:
 		Phase.QTY:
 			_set_phase(Phase.LIST)
@@ -151,5 +153,6 @@ func _buy() -> void:
 		speech_label.text = "Come back when you've got the cash."
 		return
 	Inventory.add_item(selected_id, qty)                # adjust
+	UISFX.play_buy()
 	speech_label.text = "Enjoy!"
 	_refresh_money()

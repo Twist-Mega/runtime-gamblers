@@ -11,6 +11,8 @@ extends Control
 
 
 func _ready() -> void:
+	BGM.play("title")
+	
 	load_game_button.disabled = not SaveManager.any_save_exists()
 
 	new_game_button.pressed.connect(_on_new_game_pressed)
@@ -62,4 +64,5 @@ func _start_game() -> void:
 		return
 	## Clear leftover MENU/TABLE state from a previous session so HUDs show immediately.
 	GameState.force_state(GameState.State.EXPLORING)
+	BGM.play("casino")
 	get_tree().change_scene_to_file(game_scene_path)
