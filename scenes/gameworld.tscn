@@ -107,7 +107,6 @@ scale = Vector2(0.3, 0.3)
 texture = ExtResource("2_8repx")
 
 [node name="UI_layer" type="CanvasLayer" parent="." unique_id=854043451]
-visible = false
 
 [node name="blackjack_table_UI" type="ColorRect" parent="UI_layer" unique_id=893293503]
 process_mode = 2
@@ -159,7 +158,6 @@ script = ExtResource("15_holdem_ui")
 [node name="RepHUD" parent="UI_layer" unique_id=1495685443 instance=ExtResource("7_rephud")]
 
 [node name="PauseMenu" parent="UI_layer" unique_id=1495685442 instance=ExtResource("6_28lvv")]
-visible = false
 
 [node name="Bar" parent="." unique_id=2054879803 instance=ExtResource("13_rv83r")]
 position = Vector2(40, -180.00002)
