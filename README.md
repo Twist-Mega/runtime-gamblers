@@ -4,6 +4,10 @@ A casino RPG made in Godot for Capstone II
 #Brendan is pushing >:{
 #Hunter is now pushing...
 
+## Play the Game
+
+To play the game on Windows, open the `Builds` folder in the project directory and double-click `RuntimeGamblers.exe`. No Godot installation is required.
+
 ## Hold'em buy-ins and wallet
 
 Press **F5**, start or load a game, approach a **left-side table**, and press **X**.
