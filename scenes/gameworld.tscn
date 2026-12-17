@@ -183,6 +183,56 @@ scale = Vector2(0.25, 0.25)
 y_sort_enabled = true
 scale = Vector2(0.99999994, 0.99999994)
 
+[node name="BlackjackTables" parent="Characters" unique_id=690257170 instance=ExtResource("5_8repx")]
+y_sort_enabled = true
+position = Vector2(-86, 54)
+script = ExtResource("14_holdem_table")
+
+[node name="21MiddleLeft" parent="Characters/BlackjackTables" unique_id=1122741966 instance=ExtResource("5_8repx")]
+position = Vector2(0, -96)
+script = ExtResource("14_holdem_table")
+table_index = 1
+
+[node name="21TopLeft" parent="Characters/BlackjackTables" unique_id=502092655 instance=ExtResource("5_8repx")]
+position = Vector2(0, -158.99998)
+script = ExtResource("14_holdem_table")
+table_index = 2
+
+[node name="21BottomRight" parent="Characters/BlackjackTables" unique_id=1928121491 instance=ExtResource("5_8repx")]
+position = Vector2(176, 0)
+script = ExtResource("4_ygfup")
+table_id = "blackjack_bottom_right"
+
+[node name="21MiddleRight" parent="Characters/BlackjackTables" unique_id=1577435322 instance=ExtResource("5_8repx")]
+position = Vector2(176, -96)
+script = ExtResource("4_ygfup")
+table_id = "blackjack_middle_right"
+stake_amount = 10
+
+[node name="21TopRight" parent="Characters/BlackjackTables" unique_id=111689003 instance=ExtResource("5_8repx")]
+position = Vector2(176, -159.99998)
+script = ExtResource("4_ygfup")
+table_id = "blackjack_top_right"
+stake_amount = 20
+
+[node name="TableSpotlight" parent="Characters/BlackjackTables" unique_id=1164076728 instance=ExtResource("10_7a32s")]
+position = Vector2(-2, -3)
+
+[node name="TableSpotlight2" parent="Characters/BlackjackTables" unique_id=1836768060 instance=ExtResource("10_7a32s")]
+position = Vector2(-2, -98)
+
+[node name="TableSpotlight3" parent="Characters/BlackjackTables" unique_id=1986980089 instance=ExtResource("10_7a32s")]
+position = Vector2(-2, -162)
+
+[node name="TableSpotlight4" parent="Characters/BlackjackTables" unique_id=916261086 instance=ExtResource("10_7a32s")]
+position = Vector2(176, -160)
+
+[node name="TableSpotlight5" parent="Characters/BlackjackTables" unique_id=1420389448 instance=ExtResource("10_7a32s")]
+position = Vector2(176, -96)
+
+[node name="TableSpotlight6" parent="Characters/BlackjackTables" unique_id=582762953 instance=ExtResource("10_7a32s")]
+position = Vector2(176, 0)
+
 [node name="Main_Char" type="CharacterBody2D" parent="Characters" unique_id=1975199492 groups=["player"]]
 position = Vector2(-8, 66)
 disable_mode = 1
@@ -310,58 +360,9 @@ dialogue = ExtResource("12_rv83r")
 position = Vector2(88, 36)
 dialogue = ExtResource("13_nkjox")
 
-[node name="BlackjackTables" parent="." unique_id=690257170 instance=ExtResource("5_8repx")]
-position = Vector2(-86, 54)
-script = ExtResource("14_holdem_table")
-
-[node name="21MiddleLeft" parent="BlackjackTables" unique_id=1122741966 instance=ExtResource("5_8repx")]
-position = Vector2(0, -96)
-script = ExtResource("14_holdem_table")
-table_index = 1
-
-[node name="21TopLeft" parent="BlackjackTables" unique_id=502092655 instance=ExtResource("5_8repx")]
-position = Vector2(0, -158.99998)
-script = ExtResource("14_holdem_table")
-table_index = 2
-
-[node name="21BottomRight" parent="BlackjackTables" unique_id=1928121491 instance=ExtResource("5_8repx")]
-position = Vector2(176, 0)
-script = ExtResource("4_ygfup")
-table_id = "blackjack_bottom_right"
-
-[node name="21MiddleRight" parent="BlackjackTables" unique_id=1577435322 instance=ExtResource("5_8repx")]
-position = Vector2(176, -96)
-script = ExtResource("4_ygfup")
-table_id = "blackjack_middle_right"
-stake_amount = 10
-
-[node name="21TopRight" parent="BlackjackTables" unique_id=111689003 instance=ExtResource("5_8repx")]
-position = Vector2(176, -159.99998)
-script = ExtResource("4_ygfup")
-table_id = "blackjack_top_right"
-stake_amount = 20
-
-[node name="TableSpotlight" parent="BlackjackTables" unique_id=1164076728 instance=ExtResource("10_7a32s")]
-position = Vector2(-2, -3)
-
-[node name="TableSpotlight2" parent="BlackjackTables" unique_id=1836768060 instance=ExtResource("10_7a32s")]
-position = Vector2(-2, -98)
-
-[node name="TableSpotlight3" parent="BlackjackTables" unique_id=1986980089 instance=ExtResource("10_7a32s")]
-position = Vector2(-2, -162)
-
-[node name="TableSpotlight4" parent="BlackjackTables" unique_id=916261086 instance=ExtResource("10_7a32s")]
-position = Vector2(176, -160)
-
-[node name="TableSpotlight5" parent="BlackjackTables" unique_id=1420389448 instance=ExtResource("10_7a32s")]
-position = Vector2(176, -96)
-
-[node name="TableSpotlight6" parent="BlackjackTables" unique_id=582762953 instance=ExtResource("10_7a32s")]
-position = Vector2(176, 0)
-
-[connection signal="table_selected" from="BlackjackTables" to="UI_layer/holdem_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21MiddleLeft" to="UI_layer/holdem_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21TopLeft" to="UI_layer/holdem_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
-[connection signal="table_selected" from="BlackjackTables/21TopRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables/21MiddleLeft" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables/21TopLeft" to="UI_layer/holdem_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables/21BottomRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables/21MiddleRight" to="UI_layer/blackjack_table_UI" method="select_table"]
+[connection signal="table_selected" from="Characters/BlackjackTables/21TopRight" to="UI_layer/blackjack_table_UI" method="select_table"]
