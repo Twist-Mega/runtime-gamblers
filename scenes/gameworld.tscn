@@ -277,9 +277,8 @@ position = Vector2(-64, -151.99998)
 lines = Array[String](["Phew, here all day again...", "Can't a guy see his wife and kids?"])
 
 [node name="leftd_guard4" parent="Characters" unique_id=154986728 instance=ExtResource("6_667gv")]
-position = Vector2(-263, -83.000015)
+position = Vector2(-178.00003, -137)
 dialogue = ExtResource("16_guard4")
-wander_enabled = true
 
 [node name="leftd_guard5" parent="Characters" unique_id=942376734 instance=ExtResource("6_667gv")]
 position = Vector2(-160, 32)
@@ -301,6 +300,7 @@ position = Vector2(-136, -111.999985)
 lines = Array[String](["They say the house always wins, but you never know, right?"])
 lines_high_roller = Array[String](["House always wins… 'cept when you're at the table, apparently."])
 lines_house_legend = Array[String](["Forget what I said about the house.", "Around you? The house gets nervous."])
+wander_enabled = true
 
 [node name="leftd_guard9" parent="Characters" unique_id=1132139850 instance=ExtResource("6_667gv")]
 position = Vector2(56, -111.999985)
