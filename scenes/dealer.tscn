@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://c415lsr4w42x"]
+
+[ext_resource type="SpriteFrames" uid="uid://civiyws4375te" path="res://assets/characters/dealer_walk.png" id="1_dqr6n"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_daudc"]
+size = Vector2(20, 6)
+
+[node name="DealerNPC" type="Node2D" unique_id=134451354]
+
+[node name="CharacterBody2D" type="CharacterBody2D" parent="." unique_id=1683244157]
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="CharacterBody2D" unique_id=395838798]
+sprite_frames = ExtResource("1_dqr6n")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="CharacterBody2D" unique_id=52387389]
+position = Vector2(0, 8)
+shape = SubResource("RectangleShape2D_daudc")

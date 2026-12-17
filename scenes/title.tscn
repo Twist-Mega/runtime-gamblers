@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://diml6sqot1uyw"]
+
+[ext_resource type="Texture2D" uid="uid://xqlpmcfkvv7o" path="res://assets/ui/title_bg.png" id="1_4ignj"]
+
+[node name="Node2D" type="Node2D" unique_id=1154266597]
+
+[node name="Title_Screen" type="Sprite2D" parent="." unique_id=1050514421]
+texture_filter = 1
+texture = ExtResource("1_4ignj")
+centered = false
